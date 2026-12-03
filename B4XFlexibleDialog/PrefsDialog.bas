@@ -1479,11 +1479,6 @@ Private Sub ChoiceText (C As ComboBox) As String
 	Return Editor.RunMethod("getText", Null)
 End Sub
 
-Private Sub SetChoiceText (C As ComboBox, Text As String)
-	Dim Jo As JavaObject = C
-	Dim Editor As JavaObject = Jo.RunMethod("getEditor", Null)
-	If Editor.IsInitialized Then Editor.RunMethod("setText", Array(Text))
-End Sub
 Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 	If UpdatingChoice Then Return
 	If ChoiceSearch.IsInitialized = False Then Return
