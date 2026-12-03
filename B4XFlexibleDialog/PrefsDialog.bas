@@ -19,6 +19,10 @@ Sub Class_Globals
 	Private OwnerForm As Form
 	Private DialogForm As Form
 	Private DialogScroll As ScrollPane
+	Private HeaderPanel As B4XView
+	Private HeaderTitle As Label
+	Private HeaderClose As Button
+	Private DragStartX, DragStartY, DragLeft, DragTop As Double
 	#Else If B4A
 	Private OwnerForm As Activity
 	Private OverlayPanel As Panel
@@ -162,6 +166,27 @@ Private Sub ShowB4J As Boolean
 	DialogForm.Stylesheets.Add(File.GetUri(File.DirAssets, "prefs.css"))
 	DialogForm.RootPane.StyleClasses.Add("prefs-surface")
 	ApplyTheme
+	Dim HeaderH As Int = 44
+	HeaderPanel = xui.CreatePanel("")
+	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, -1, HeaderH)
+	HeaderPanel.Color = Theme.SecondaryButtonBackgroundColor
+	HeaderTitle.Initialize("")
+	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
+	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
+	HeaderClose.Initialize("dlg")
+	HeaderClose.Text = "X"
+	HeaderClose.Tag = "headerclose"
+	HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
+	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth - 20, 6, 32, 32)
+	AttachFocus(HeaderClose)
+	Dim HJo As JavaObject = HeaderPanel
+	Dim HPress As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderPressed", Null)
+	Dim HDrag As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderDragged", Null)
+	Dim MEv As JavaObject
+	MEv.InitializeStatic("javafx.scene.input.MouseEvent")
+	HJo.RunMethod("addEventFilter", Array(MEv.GetField("MOUSE_PRESSED"), HPress))
+	HJo.RunMethod("addEventFilter", Array(MEv.GetField("MOUSE_DRAGGED"), HDrag))
 	Dim InnerPane As Pane
 	InnerPane.Initialize("dlg")
 	ContentPane = InnerPane
@@ -169,8 +194,8 @@ Private Sub ShowB4J As Boolean
 	DialogScroll.FitToWidth = True
 	DialogScroll.InnerNode = ContentPane
 	DialogScroll.Style = "-fx-background-color: transparent; -fx-background: transparent;"
-	DialogForm.RootPane.AddNode(DialogScroll, 0, 0, -1, Height - 92)
-	DialogForm.RootPane.SetAnchors(DialogScroll, 0, 0, 0, 92)
+	DialogForm.RootPane.AddNode(DialogScroll, 0, HeaderH, -1, Height - HeaderH - 92)
+	DialogForm.RootPane.SetAnchors(DialogScroll, 0, HeaderH, 0, 92)
 	For Each Section As Map In Model.GetSections
 		Dim SectionTitle As Label
 		SectionTitle.Initialize("")
@@ -351,17 +376,17 @@ Private Sub AddPreference (Pref As Map)
 		Lbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		ContentPane.AddView(Lbl, 34, RowTop + 4, 220, 28)
 		Dim Host As B4XView = xui.CreatePanel("")
-		ContentPane.AddView(Host, 260, RowTop, 51, 34)
+		ContentPane.AddView(Host, 260, RowTop + 6, 48, 26)
 		Dim Tr As B4XView = xui.CreatePanel("")
-		Host.AddView(Tr, 0, 5, 48, 24)
+		Host.AddView(Tr, 0, 0, 48, 24)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 2, 7, 20, 20)
+		Host.AddView(Kn, 2, 2, 20, 20)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
 		Overlay.Text = ""
 		Overlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
-		Host.AddView(Overlay, 0, 0, 51, 34)
+		Host.AddView(Overlay, 0, 0, 48, 26)
 		Controls.Put(Id, Overlay)
 		TitleLabels.Put(Id, Lbl)
 		SwitchTracks.Put(Id, Tr)
@@ -880,6 +905,18 @@ Public Sub SaveDraft As Boolean
 					For Each It As Map In Items
 						If Localization.Text(It.Get("titleKey")) = Typed Then Found = It.Get("value")
 					Next
+					If Found = "" And Typed.Trim <> "" Then
+						Dim Matches As Int = 0
+						Dim MatchValue As String = ""
+						For Each It As Map In Items
+							Dim Disp As String = Localization.Text(It.Get("titleKey"))
+							If Disp.ToLowerCase.Contains(Typed.ToLowerCase) Then
+								Matches = Matches + 1
+								MatchValue = It.Get("value")
+							End If
+						Next
+						If Matches = 1 Then Found = MatchValue
+					End If
 					If Found = "" Then
 						StatusLabel.Text = Localization.Text("validation.choice") & " (" & Id & ")"
 						StatusLabel.TextColor = fx.Colors.From32Bit(Theme.ErrorTextColor)
@@ -1116,6 +1153,10 @@ Private Sub dlg_Click
 		Dim B As Button = Source
 		If B.Tag <> Null Then
 			Dim Tag As String = B.Tag
+			If Tag = "headerclose" Then
+				DialogForm.Close
+				Return
+			End If
 			If Tag.StartsWith("switch|") Then
 				Dim SwId As String = Tag.SubString(7)
 				SetSwitchValue(SwId, Not(SwitchStates.GetDefault(SwId, False)))
@@ -1174,6 +1215,7 @@ End Sub
 Private Sub Language_Click
 	Localization.ToggleLanguage
 	DialogForm.Title = Localization.Text(Model.GetTitleKey)
+	If HeaderTitle.IsInitialized Then HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
 	RefreshLocalization
 End Sub
 
@@ -1250,6 +1292,11 @@ End Sub
 Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
+	If HeaderPanel.IsInitialized Then
+		HeaderPanel.Color = Theme.SecondaryButtonBackgroundColor
+		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+		HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
+	End If
 	For Each Id As String In TitleLabels.Keys
 		Dim Node As Object = TitleLabels.Get(Id)
 		If Node Is Label Then
@@ -1453,6 +1500,39 @@ Private Sub dlg_TextChanged (Old As String, New As String)
 	Ed.RunMethod("setText", Array(Keep))
 	UpdatingChoice = False
 End Sub
+Private Sub FormX As Double
+	Dim RP As JavaObject = DialogForm.RootPane
+	Dim SceneObj As JavaObject = RP.RunMethod("getScene", Null)
+	Dim Stage As JavaObject = SceneObj.RunMethod("getWindow", Null)
+	Return Stage.RunMethod("getX", Null)
+End Sub
+
+Private Sub FormY As Double
+	Dim RP As JavaObject = DialogForm.RootPane
+	Dim SceneObj As JavaObject = RP.RunMethod("getScene", Null)
+	Dim Stage As JavaObject = SceneObj.RunMethod("getWindow", Null)
+	Return Stage.RunMethod("getY", Null)
+End Sub
+
+Private Sub SetFormPos (X As Double, Y As Double)
+	Dim RP As JavaObject = DialogForm.RootPane
+	Dim SceneObj As JavaObject = RP.RunMethod("getScene", Null)
+	Dim Stage As JavaObject = SceneObj.RunMethod("getWindow", Null)
+	Stage.RunMethod("setX", Array(X))
+	Stage.RunMethod("setY", Array(Y))
+End Sub
+Private Sub HeaderPressed_Event (MethodName As String, Args() As Object)
+	Dim Ev As JavaObject = Args(0)
+	DragStartX = Ev.RunMethod("getScreenX", Null)
+	DragStartY = Ev.RunMethod("getScreenY", Null)
+	DragLeft = FormX
+	DragTop = FormY
+End Sub
+
+Private Sub HeaderDragged_Event (MethodName As String, Args() As Object)
+	Dim Ev As JavaObject = Args(0)
+	SetFormPos(DragLeft + (Ev.RunMethod("getScreenX", Null) - DragStartX), DragTop + (Ev.RunMethod("getScreenY", Null) - DragStartY))
+End Sub
 Private Sub AttachEscHandler
 	#If B4J
 	Try
@@ -1616,7 +1696,12 @@ End Sub
 
 Private Sub Theme_Click
 	Theme.Toggle
-	ApplyThemeB4A
+	ApplyTheme
+	If HeaderPanel.IsInitialized Then
+		HeaderPanel.Color = Theme.SecondaryButtonBackgroundColor
+		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+		HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
+	End IfB4A
 	For Each Id As String In Controls.Keys
 		Dim TypeName As String = ControlTypes.Get(Id)
 		If TypeName = "custom" Then RefreshCustom(Id, ReadCustom(Id))
