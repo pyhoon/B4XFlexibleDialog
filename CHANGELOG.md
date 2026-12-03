@@ -2,7 +2,7 @@
 
 ## 0.8.0 - switches and searchable choices
 
-- B4J `switch` preferences now render as accent **ToggleButton pills** (selected = on) instead of a checkbox; `checkbox` preferences keep the checkbox.
+- B4J `switch` preferences now render as a custom rounded **ON/OFF button** (accent when on, theme background when off) instead of a ToggleButton pill, avoiding the pressed-state corner flash; `checkbox` preferences keep the checkbox.
 - Choice lists with more than 8 options become editable and **filter while typing**; Save resolves the typed display text back to the option value (and reports the normal choice-validation error if nothing matches).
 ## 0.7.0 - checkbox focus padding
 
