@@ -172,7 +172,7 @@ Private Sub ShowB4J As Boolean
 	ApplyTheme
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
-	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, -1, HeaderH)
+	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, ContentWidth + 40, HeaderH)
 	HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
@@ -384,9 +384,9 @@ Private Sub AddPreference (Pref As Map)
 		Dim Host As B4XView = xui.CreatePanel("")
 		ContentPane.AddView(Host, 260, RowTop + 2, 56, 32)
 		Dim Tr As B4XView = xui.CreatePanel("")
-		Host.AddView(Tr, 2, 2, 52, 28)
+		Host.AddView(Tr, 6, 5, 44, 22)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 8, 8, 16, 16)
+		Host.AddView(Kn, 10, 8, 16, 16)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
@@ -1437,11 +1437,11 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Dim Tr As B4XView = SwitchTracks.Get(Id)
 	Dim Kn As B4XView = SwitchKnobs.Get(Id)
 	If Value Then
-		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 14dip)
-		Kn.SetLayoutAnimated(0, 32dip, 8dip, 16dip, 16dip)
+		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 11dip)
+		Kn.SetLayoutAnimated(0, 30dip, 8dip, 16dip, 16dip)
 	Else
-		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 14dip)
-		Kn.SetLayoutAnimated(0, 8dip, 8dip, 16dip, 16dip)
+		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 11dip)
+		Kn.SetLayoutAnimated(0, 10dip, 8dip, 16dip, 16dip)
 	End If
 	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
 End Sub
@@ -1511,7 +1511,7 @@ Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 		Dim T As String = Localization.Text(It.Get("titleKey"))
 		If Exact Or New = "" Or T.ToLowerCase.Contains(Low) Then C.Items.Add(T)
 	Next
-	C.SelectedIndex = -1
+	If C.Items.Size > 0 Then C.SelectedIndex = 0
 	UpdatingChoice = False
 	If Ed.RunMethod("getText", Null) <> Keep Then
 		Ed.RunMethod("setText", Array(Keep))
