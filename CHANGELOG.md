@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.3.0 - focus visibility
+## 0.4.0 - focus visibility
 
-- Inputs, choices, date fields, checkboxes/check buttons and action/secondary buttons now draw the JavaFX **faint focus halo** (`rgba(accent, 0.45)`) instead of suppressing it (`transparent`). Tab focus is clearly visible on both light and dark themes.
+- Inputs, choices, date fields, checkboxes/check buttons and action/secondary buttons now draw the JavaFX **faint focus halo** (`rgba(accent, 0.45)`) instead of suppressing it (`transparent`).
+- Focused inputs/choices/checkboxes/buttons also get a **2px accent border** through a focus listener, because inline styles override JavaFX pseudo-class focus rules.
+- B4J manifest now declares the `JavaObject` dependency used by the focus listener.
 - Applies to both the modal `PrefsDialog` and the embedded `PrefsPage`.
 
 ## 0.2.0 - cross-platform port

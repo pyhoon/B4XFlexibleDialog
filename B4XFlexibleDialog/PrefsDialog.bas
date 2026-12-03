@@ -186,23 +186,28 @@ Private Sub ShowB4J As Boolean
 	LanguageButton.TextColor = fx.Colors.From32Bit(Theme.AccentColor)
 	DialogForm.RootPane.AddNode(LanguageButton, 30, Height - 60, 110, 34)
 	DialogForm.RootPane.SetAnchors(LanguageButton, 30, -1, -1, 26)
+  AttachFocus(LanguageButton)
 	ThemeButton.Initialize("dlg")
 	ThemeButton.Text = Localization.Text("ui.theme")
 	ThemeButton.TextColor = fx.Colors.From32Bit(Theme.AccentColor)
 	DialogForm.RootPane.AddNode(ThemeButton, 146, Height - 60, 100, 34)
 	DialogForm.RootPane.SetAnchors(ThemeButton, 146, -1, -1, 26)
+  AttachFocus(ThemeButton)
 	ResetButton.Initialize("dlg")
 	ResetButton.Text = Localization.Text("ui.reset")
 	DialogForm.RootPane.AddNode(ResetButton, 390, Height - 60, 90, 34)
 	DialogForm.RootPane.SetAnchors(ResetButton, 390, -1, -1, 26)
+  AttachFocus(ResetButton)
 	CancelButton.Initialize("dlg")
 	CancelButton.Text = Localization.Text("ui.cancel")
 	DialogForm.RootPane.AddNode(CancelButton, 500, Height - 60, 90, 34)
 	DialogForm.RootPane.SetAnchors(CancelButton, 500, -1, -1, 26)
+  AttachFocus(CancelButton)
 	SaveButton.Initialize("dlg")
 	SaveButton.Text = Localization.Text("ui.save")
 	DialogForm.RootPane.AddNode(SaveButton, 610, Height - 60, 110, 34)
 	DialogForm.RootPane.SetAnchors(SaveButton, 610, -1, -1, 26)
+  AttachFocus(SaveButton)
 	RefreshButtons
 	If BuildError <> "" Then
 		StatusLabel.Text = BuildError
@@ -326,6 +331,7 @@ Private Sub AddPreference (Pref As Map)
 		ActionButton.Text = Localization.Text(Pref.Get("titleKey"))
 		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 		ContentPane.AddView(ActionButton, InputLeft, RowTop, 260, 34)
+      AttachFocus(ActionButton)
 		ActionButtons.Put(Id, ActionButton)
 	Else If TypeName = "switch" Or TypeName = "checkbox" Then
 		Dim Check As CheckBox
@@ -335,6 +341,7 @@ Private Sub AddPreference (Pref As Map)
 		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 		Check.Checked = Controller.GetValue(Id)
 		ContentPane.AddView(Check, 34, RowTop, ContentWidth - 80, 34)
+      AttachFocus(Check)
 		Controls.Put(Id, Check)
 		TitleLabels.Put(Id, Check)
 	Else
@@ -356,6 +363,7 @@ Private Sub AddPreference (Pref As Map)
 			If TypeName = "datetime" Then Input.PromptText = Localization.Text("format.datetime")
 			Input.Style = InputCss
 			ContentPane.AddView(Input, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 34)
+      AttachFocus(Input)
 			Controls.Put(Id, Input)
 		Else If TypeName = "multiline" Then
 			Dim MultilineInput As TextArea
@@ -364,6 +372,7 @@ Private Sub AddPreference (Pref As Map)
 			MultilineInput.WrapText = True
 			MultilineInput.Style = InputCss
 			ContentPane.AddView(MultilineInput, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 76)
+      AttachFocus(MultilineInput)
 			Controls.Put(Id, MultilineInput)
 			RowTop = RowTop + 42
 		Else If TypeName = "multichoice" Then
@@ -387,6 +396,7 @@ Private Sub AddPreference (Pref As Map)
 			Next
 			Multi.SetSelectedIndices(SelectedIndices)
 			ContentPane.AddView(Multi, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 90)
+      AttachFocus(Multi)
 			Controls.Put(Id, Multi)
 			RowTop = RowTop + 56
 		Else If TypeName = "date" Then
@@ -396,6 +406,7 @@ Private Sub AddPreference (Pref As Map)
 			DateInput.DateTicks = IsoToTicks(Controller.GetValue(Id))
 			DateInput.Style = InputCss
 			ContentPane.AddView(DateInput, InputLeft, RowTop, 260, 34)
+      AttachFocus(DateInput)
 			Controls.Put(Id, DateInput)
 		Else If TypeName = "slider" Then
 			Dim ValueSlider As Slider
@@ -409,6 +420,7 @@ Private Sub AddPreference (Pref As Map)
 			ValueSlider.Value = Controller.GetValue(Id)
 			ValueSlider.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & ";"
 			ContentPane.AddView(ValueSlider, InputLeft, RowTop, 380, 34)
+      AttachFocus(ValueSlider)
 			Controls.Put(Id, ValueSlider)
 			Dim SliderValueLabel As Label
 			SliderValueLabel.Initialize("")
@@ -430,6 +442,7 @@ Private Sub AddPreference (Pref As Map)
 			Next
 			Choice.SelectedIndex = Selected
 			ContentPane.AddView(Choice, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 34)
+      AttachFocus(Choice)
 			Controls.Put(Id, Choice)
 		Else If TypeName = "file" Or TypeName = "directory" Then
 			Dim PathField As TextField
@@ -437,6 +450,7 @@ Private Sub AddPreference (Pref As Map)
 			PathField.Text = "" & Controller.GetValue(Id)
 			PathField.Style = InputCss
 			ContentPane.AddView(PathField, InputLeft, RowTop, ContentWidth - 40 - InputLeft - 184, 34)
+      AttachFocus(PathField)
 			Controls.Put(Id, PathField)
 			Dim BrowseButton As Button
 			BrowseButton.Initialize("dlg")
@@ -444,6 +458,7 @@ Private Sub AddPreference (Pref As Map)
 			BrowseButton.Tag = "browse|" & Id
 			BrowseButton.Style = SecondaryButtonCss
 			ContentPane.AddView(BrowseButton, ContentWidth - 40 - 176, RowTop, 84, 34)
+      AttachFocus(BrowseButton)
 			BrowseButtons.Put(Id, BrowseButton)
 			If HasAllowClear(Pref) Then
 				Dim ClearButton As Button
@@ -452,6 +467,7 @@ Private Sub AddPreference (Pref As Map)
 				ClearButton.Tag = "clear|" & Id
 				ClearButton.Style = SecondaryButtonCss
 				ContentPane.AddView(ClearButton, ContentWidth - 40 - 84, RowTop, 84, 34)
+      AttachFocus(ClearButton)
 				ClearButtons.Put(Id, ClearButton)
 			End If
 		Else If TypeName = "custom" Then
@@ -1223,6 +1239,49 @@ Private Sub dlg_ValueChange(Value As Double)
 	SliderValueLabel.Text = "" & Value
 End Sub
 
+Private Sub AttachFocus (V As B4XView)
+	#If B4J
+	Try
+		Dim jo As JavaObject = V
+		Dim Listener As Object = jo.CreateEvent("javafx.beans.value.ChangeListener", "PrefsFocus", Null)
+		Dim Prop As JavaObject = jo.RunMethod("focusedProperty", Null)
+		Prop.RunMethod("addListener", Array(Listener))
+	Catch
+		Log("AttachFocus: " & LastException.Message)
+	End Try
+	#End If
+End Sub
+
+Private Sub FocusSuffix As String
+	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
+End Sub
+
+Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
+	#If B4J
+	Try
+		Dim V As B4XView
+		Try
+			Dim Obs As JavaObject = Args(0)
+			V = Obs.RunMethod("getBean", Null)
+		Catch
+			V = Sender
+		End Try
+		If V.IsInitialized = False Then Return Null
+		Dim Focused As Boolean = Args(2)
+		Dim Node As JavaObject = V
+		Dim Base As String = Node.RunMethod("getStyle", Null)
+		If Base = Null Then Base = ""
+		If Focused Then
+			Node.RunMethod("setStyle", Array(Base & FocusSuffix))
+		Else
+			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "")))
+		End If
+	Catch
+		Log("PrefsFocus: " & LastException.Message)
+	End Try
+	#End If
+	Return Null
+End Sub
 Private Sub ApplyTheme
 	DialogForm.BackColor = fx.Colors.From32Bit(Theme.BackgroundColor)
 	DialogForm.RootPane.Style = "-fx-background-color: " & ColorCss(Theme.BackgroundColor) & "; -prefs-input-bg: " & ColorCss(Theme.InputBackgroundColor) & "; -prefs-input-text: " & ColorCss(Theme.TextColor) & "; -prefs-input-border: " & ColorCss(Theme.InputBorderColor) & "; -prefs-accent: " & ColorCss(Theme.AccentColor) & "; -prefs-checkmark-text: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
@@ -1367,6 +1426,49 @@ Private Sub Theme_Click
 	RefreshFileButtons
 End Sub
 
+Private Sub AttachFocus (V As B4XView)
+	#If B4J
+	Try
+		Dim jo As JavaObject = V
+		Dim Listener As Object = jo.CreateEvent("javafx.beans.value.ChangeListener", "PrefsFocus", Null)
+		Dim Prop As JavaObject = jo.RunMethod("focusedProperty", Null)
+		Prop.RunMethod("addListener", Array(Listener))
+	Catch
+		Log("AttachFocus: " & LastException.Message)
+	End Try
+	#End If
+End Sub
+
+Private Sub FocusSuffix As String
+	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
+End Sub
+
+Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
+	#If B4J
+	Try
+		Dim V As B4XView
+		Try
+			Dim Obs As JavaObject = Args(0)
+			V = Obs.RunMethod("getBean", Null)
+		Catch
+			V = Sender
+		End Try
+		If V.IsInitialized = False Then Return Null
+		Dim Focused As Boolean = Args(2)
+		Dim Node As JavaObject = V
+		Dim Base As String = Node.RunMethod("getStyle", Null)
+		If Base = Null Then Base = ""
+		If Focused Then
+			Node.RunMethod("setStyle", Array(Base & FocusSuffix))
+		Else
+			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "")))
+		End If
+	Catch
+		Log("PrefsFocus: " & LastException.Message)
+	End Try
+	#End If
+	Return Null
+End Sub
 Private Sub ApplyThemeB4A
 	Card.Color = Theme.BackgroundColor
 	Dim FormPanel As B4XView = Form.Panel

@@ -13,6 +13,7 @@ Library1=jcore
 Library2=jfx
 Library3=json
 Library4=jxui
+Library5=javaobject
 Module1=|relative|..\B4XFlexibleDialog
 Module10=|relative|..\PrefsStore
 Module11=|relative|..\PrefsTheme
@@ -25,7 +26,7 @@ Module7=|relative|..\PrefsModel
 Module8=|relative|..\PrefsPage
 Module9=|relative|..\PrefsSelfTest
 NumberOfFiles=4
-NumberOfLibraries=4
+NumberOfLibraries=5
 NumberOfModules=11
 Version=10.7
 @EndOfDesignText@

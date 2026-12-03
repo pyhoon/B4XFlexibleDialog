@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Packages the B4XFlexibleDialog B4J sources into a distributable .b4xlib.
 
@@ -98,7 +98,7 @@ try {
     if (-not (Test-Path -LiteralPath $css)) { throw "Missing asset: $css" }
     Copy-Item -LiteralPath $css -Destination (Join-Path $stage 'Files') -Force
 
-    $manifest = "Version=$Version`r`nB4J.DependsOn=Json, jXUI`r`nB4A.DependsOn=Phone, XUI, JavaObject`r`n"
+    $manifest = "Version=$Version`r`nB4J.DependsOn=Json, jXUI, JavaObject`r`nB4A.DependsOn=Phone, XUI, JavaObject`r`n"
     Set-Content -LiteralPath (Join-Path $stage 'manifest.txt') -Value $manifest -NoNewline -Encoding Ascii
 
     if (-not (Test-Path -LiteralPath $OutputDir)) { New-Item -ItemType Directory -Path $OutputDir | Out-Null }
