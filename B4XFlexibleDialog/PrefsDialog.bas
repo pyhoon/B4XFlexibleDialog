@@ -1257,6 +1257,12 @@ Private Sub FocusSuffix As String
 	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
 End Sub
 
+Private Sub FocusSuffixCheck As String
+	' CheckBox/switch rows need breathing room: draw the ring slightly outside the
+	' control bounds instead of hugging the box and label.
+	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 6; -fx-border-insets: -4;"
+End Sub
+
 Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 	#If B4J
 	Try
@@ -1269,13 +1275,15 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 		End Try
 		If V.IsInitialized = False Then Return Null
 		Dim Focused As Boolean = Args(2)
+		Dim Suffix As String = FocusSuffix
+		If V Is CheckBox Then Suffix = FocusSuffixCheck
 		Dim Node As JavaObject = V
 		Dim Base As String = Node.RunMethod("getStyle", Null)
 		If Base = Null Then Base = ""
 		If Focused Then
-			Node.RunMethod("setStyle", Array(Base & FocusSuffix))
+			Node.RunMethod("setStyle", Array(Base & Suffix))
 		Else
-			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "")))
+			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "").Replace(FocusSuffixCheck, "")))
 		End If
 	Catch
 		Log("PrefsFocus: " & LastException.Message)
@@ -1471,6 +1479,12 @@ Private Sub FocusSuffix As String
 	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
 End Sub
 
+Private Sub FocusSuffixCheck As String
+	' CheckBox/switch rows need breathing room: draw the ring slightly outside the
+	' control bounds instead of hugging the box and label.
+	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 6; -fx-border-insets: -4;"
+End Sub
+
 Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 	#If B4J
 	Try
@@ -1483,13 +1497,15 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 		End Try
 		If V.IsInitialized = False Then Return Null
 		Dim Focused As Boolean = Args(2)
+		Dim Suffix As String = FocusSuffix
+		If V Is CheckBox Then Suffix = FocusSuffixCheck
 		Dim Node As JavaObject = V
 		Dim Base As String = Node.RunMethod("getStyle", Null)
 		If Base = Null Then Base = ""
 		If Focused Then
-			Node.RunMethod("setStyle", Array(Base & FocusSuffix))
+			Node.RunMethod("setStyle", Array(Base & Suffix))
 		Else
-			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "")))
+			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "").Replace(FocusSuffixCheck, "")))
 		End If
 	Catch
 		Log("PrefsFocus: " & LastException.Message)
