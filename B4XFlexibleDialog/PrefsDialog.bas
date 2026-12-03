@@ -23,6 +23,8 @@ Sub Class_Globals
 	Private HeaderTitle As Label
 	Private HeaderClose As Button
 	Private DragStartX, DragStartY, DragLeft, DragTop As Double
+	Private HeaderHeight As Int = 44
+	Private Dragging As Boolean
 	#Else If B4A
 	Private OwnerForm As Activity
 	Private OverlayPanel As Panel
@@ -181,13 +183,15 @@ Private Sub ShowB4J As Boolean
 	HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
 	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth - 20, 6, 32, 32)
 	AttachFocus(HeaderClose)
-	Dim HJo As JavaObject = HeaderPanel
+	Dim HJo As JavaObject = DialogForm.RootPane
 	Dim HPress As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderPressed", Null)
 	Dim HDrag As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderDragged", Null)
 	Dim MEv As JavaObject
 	MEv.InitializeStatic("javafx.scene.input.MouseEvent")
 	HJo.RunMethod("addEventFilter", Array(MEv.GetField("MOUSE_PRESSED"), HPress))
 	HJo.RunMethod("addEventFilter", Array(MEv.GetField("MOUSE_DRAGGED"), HDrag))
+	Dim HRel As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderReleased", Null)
+	HJo.RunMethod("addEventFilter", Array(MEv.GetField("MOUSE_RELEASED"), HRel))
 	Dim InnerPane As Pane
 	InnerPane.Initialize("dlg")
 	ContentPane = InnerPane
@@ -381,7 +385,7 @@ Private Sub AddPreference (Pref As Map)
 		Dim Tr As B4XView = xui.CreatePanel("")
 		Host.AddView(Tr, 0, 0, 48, 24)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 3, 3, 18, 18)
+		Host.AddView(Kn, 4, 4, 16, 16)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
@@ -1433,12 +1437,12 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Dim Kn As B4XView = SwitchKnobs.Get(Id)
 	If Value Then
 		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 27dip, 3dip, 18dip, 18dip)
+		Kn.SetLayoutAnimated(0, 28dip, 4dip, 16dip, 16dip)
 	Else
 		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 3dip, 3dip, 18dip, 18dip)
+		Kn.SetLayoutAnimated(0, 4dip, 4dip, 16dip, 16dip)
 	End If
-	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 9dip)
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
 End Sub
 
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
@@ -1491,16 +1495,24 @@ Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 	For Each It As Map In All
 		If Localization.Text(It.Get("titleKey")) = New Then Exact = True
 	Next
-	UpdatingChoice = True
 	Dim Keep As String = Ed.RunMethod("getText", Null)
+	Dim Caret As Int = Ed.RunMethod("getCaretPosition", Null)
+	UpdatingChoice = True
 	C.Items.Clear
 	Dim Low As String = New.ToLowerCase
 	For Each It As Map In All
 		Dim T As String = Localization.Text(It.Get("titleKey"))
 		If Exact Or New = "" Or T.ToLowerCase.Contains(Low) Then C.Items.Add(T)
 	Next
-	Ed.RunMethod("setText", Array(Keep))
 	UpdatingChoice = False
+	If Ed.RunMethod("getText", Null) <> Keep Then
+		Ed.RunMethod("setText", Array(Keep))
+		Ed.RunMethod("positionCaret", Array(Caret))
+	End If
+	If New <> "" Then
+		Dim Cjo As JavaObject = C
+		Cjo.RunMethod("show", Null)
+	End If
 End Sub
 
 Private Sub dlg_TextChanged (Old As String, New As String)
@@ -1539,6 +1551,8 @@ Private Sub SetFormPos (X As Double, Y As Double)
 End Sub
 Private Sub HeaderPressed_Event (MethodName As String, Args() As Object)
 	Dim Ev As JavaObject = Args(0)
+	If Ev.RunMethod("getY", Null) > HeaderHeight Then Return
+	Dragging = True
 	DragStartX = Ev.RunMethod("getScreenX", Null)
 	DragStartY = Ev.RunMethod("getScreenY", Null)
 	DragLeft = FormX
@@ -1546,8 +1560,13 @@ Private Sub HeaderPressed_Event (MethodName As String, Args() As Object)
 End Sub
 
 Private Sub HeaderDragged_Event (MethodName As String, Args() As Object)
+	If Dragging = False Then Return
 	Dim Ev As JavaObject = Args(0)
 	SetFormPos(DragLeft + (Ev.RunMethod("getScreenX", Null) - DragStartX), DragTop + (Ev.RunMethod("getScreenY", Null) - DragStartY))
+End Sub
+
+Private Sub HeaderReleased_Event (MethodName As String, Args() As Object)
+	Dragging = False
 End Sub
 Private Sub AttachEscHandler
 	#If B4J
