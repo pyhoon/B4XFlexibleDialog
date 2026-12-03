@@ -41,6 +41,8 @@ Sub Class_Globals
 	Private Model As PrefsModel
 	Private Localization As PrefsLocalization
 	Private Theme As PrefsTheme
+	Private UpdatingChoice As Boolean
+	Private ChoiceSearch As Map
 	#If B4J
 	Private FileProvider As PrefsFileProvider
 	#End If
@@ -334,7 +336,17 @@ Private Sub AddPreference (Pref As Map)
 		ContentPane.AddView(ActionButton, InputLeft, RowTop, 260, 34)
       AttachFocus(ActionButton)
 		ActionButtons.Put(Id, ActionButton)
-	Else If TypeName = "switch" Or TypeName = "checkbox" Then
+	Else If TypeName = "switch" Then
+		Dim Sw As ToggleButton
+		Sw.Initialize("dlg")
+		Sw.Text = Localization.Text(Pref.Get("titleKey"))
+		Sw.Selected = Controller.GetValue(Id)
+		ApplySwitchStyle(Sw, Sw.Selected)
+		ContentPane.AddView(Sw, 34, RowTop, ContentWidth - 80, 34)
+		Controls.Put(Id, Sw)
+		TitleLabels.Put(Id, Sw)
+		AttachFocus(Sw)
+	Else If TypeName = "checkbox" Then
 		Dim Check As CheckBox
 		Check.Initialize("dlg")
 		Check.Text = Localization.Text(Pref.Get("titleKey"))
@@ -342,9 +354,9 @@ Private Sub AddPreference (Pref As Map)
 		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 		Check.Checked = Controller.GetValue(Id)
 		ContentPane.AddView(Check, 34, RowTop, ContentWidth - 80, 34)
-      AttachFocus(Check)
 		Controls.Put(Id, Check)
 		TitleLabels.Put(Id, Check)
+		AttachFocus(Check)
 	Else
 		Dim Title As Label
 		Title.Initialize("")
@@ -441,6 +453,13 @@ Private Sub AddPreference (Pref As Map)
 				Choice.Items.Add(Localization.Text(Item.Get("titleKey")))
 				If Item.Get("value") = Controller.GetValue(Id) Then Selected = I
 			Next
+		If ChoiceItems.Size > 8 Then
+			If ChoiceSearch.IsInitialized = False Then ChoiceSearch.Initialize
+			ChoiceSearch.Put(Id, True)
+			Dim Jo As JavaObject = Choice
+			Jo.RunMethod("setEditable", Array(True))
+			Jo.RunMethod("setUserData", Array(Id))
+		End If
 			Choice.SelectedIndex = Selected
 			ContentPane.AddView(Choice, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 34)
       AttachFocus(Choice)
@@ -827,16 +846,31 @@ Public Sub SaveDraft As Boolean
 				Value = ValueSlider.Value
 			Case "choice"
 				Dim Choice As ComboBox = Controls.Get(Id)
-				If Choice.SelectedIndex < 0 Then
-					StatusLabel.Text = Localization.Text("validation.choice") & " (" & Id & ")"
-					StatusLabel.TextColor = fx.Colors.From32Bit(Theme.ErrorTextColor)
-					Return False
-				End If
 				Dim Pref As Map = Model.GetPreference(Id)
 				Dim PrefOptions As Map = Pref.Get("options")
 				Dim Items As List = PrefOptions.Get("items")
-				Dim SelectedItem As Map = Items.Get(Choice.SelectedIndex)
-				Value = SelectedItem.Get("value")
+				Dim Searchable As Boolean = (ChoiceSearch.IsInitialized And ChoiceSearch.ContainsKey(Id))
+				If Searchable Then
+					Dim Typed As String = ChoiceText(Choice)
+					Dim Found As String = ""
+					For Each It As Map In Items
+						If Localization.Text(It.Get("titleKey")) = Typed Then Found = It.Get("value")
+					Next
+					If Found = "" Then
+						StatusLabel.Text = Localization.Text("validation.choice") & " (" & Id & ")"
+						StatusLabel.TextColor = fx.Colors.From32Bit(Theme.ErrorTextColor)
+						Return False
+					End If
+					Value = Found
+				Else
+					If Choice.SelectedIndex < 0 Then
+						StatusLabel.Text = Localization.Text("validation.choice") & " (" & Id & ")"
+						StatusLabel.TextColor = fx.Colors.From32Bit(Theme.ErrorTextColor)
+						Return False
+					End If
+					Dim SelectedItem As Map = Items.Get(Choice.SelectedIndex)
+					Value = SelectedItem.Get("value")
+				End If
 			Case "custom"
 				Value = ReadCustom(Id)
 				Dim CustomPref As Map = Model.GetPreference(Id)
@@ -962,6 +996,14 @@ Private Sub SetControlValue (Id As String, TypeName As String, Value As Object)
 			Dim Pref As Map = Model.GetPreference(Id)
 			Dim Options As Map = Pref.Get("options")
 			Dim Items As List = Options.Get("items")
+			If ChoiceSearch.IsInitialized And ChoiceSearch.ContainsKey(Id) Then
+				UpdatingChoice = True
+				Choice.Items.Clear
+				For Each It As Map In Items
+					Choice.Items.Add(Localization.Text(It.Get("titleKey")))
+				Next
+				UpdatingChoice = False
+			End If
 			Dim SelectedValue As String = Value
 			Choice.SelectedIndex = -1
 			For I = 0 To Items.Size - 1
@@ -1114,7 +1156,10 @@ Private Sub RefreshLocalization
 		Dim Preferences As List = Section.Get("preferences")
 		For Each Pref As Map In Preferences
 			Dim Id As String = Pref.Get("id")
-			If Pref.Get("type") = "switch" Or Pref.Get("type") = "checkbox" Then
+			If Pref.Get("type") = "switch" Then
+				Dim Sw As ToggleButton = Controls.Get(Id)
+				Sw.Text = Localization.Text(Pref.Get("titleKey"))
+			Else If Pref.Get("type") = "checkbox" Then
 				Dim Check As CheckBox = Controls.Get(Id)
 				Check.Text = Localization.Text(Pref.Get("titleKey"))
 			Else If Pref.Get("type") = "label" Then
@@ -1134,6 +1179,7 @@ Private Sub RefreshLocalization
 			Else If Pref.Get("type") = "choice" Then
 				Dim Choice As ComboBox = Controls.Get(Id)
 				Dim SelectedIndex As Int = Choice.SelectedIndex
+				UpdatingChoice = True
 				Choice.Items.Clear
 				Dim PrefOptions As Map = Pref.Get("options")
 				Dim ChoiceItems As List = PrefOptions.Get("items")
@@ -1141,6 +1187,7 @@ Private Sub RefreshLocalization
 					Choice.Items.Add(Localization.Text(Item.Get("titleKey")))
 				Next
 				Choice.SelectedIndex = SelectedIndex
+				UpdatingChoice = False
 			Else If Pref.Get("type") = "multichoice" Then
 				Dim Multi As ListView = Controls.Get(Id)
 				Dim SelectedIndices As List = Multi.GetSelectedIndices
@@ -1183,6 +1230,9 @@ Private Sub Theme_Click
 			Dim Check As CheckBox = Node
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+		Else If Node Is ToggleButton Then
+			Dim Sw As ToggleButton = Node
+			ApplySwitchStyle(Sw, Sw.Selected)
 		End If
 	Next
 	For Each Id As String In SectionLabels.Keys
@@ -1290,6 +1340,72 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 	End Try
 	#End If
 	Return Null
+End Sub
+Private Sub ApplySwitchStyle (Sw As ToggleButton, On As Boolean)
+	If On Then
+		Sw.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 14; -fx-padding: 3 14 3 14;"
+	Else
+		Sw.Style = "-fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 14; -fx-background-radius: 14; -fx-padding: 3 14 3 14;"
+	End If
+End Sub
+
+Private Sub ReadBoolControl (Ctl As Object) As Boolean
+	If Ctl Is ToggleButton Then Return Ctl.As(ToggleButton).Selected
+	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked
+	Return False
+End Sub
+
+Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
+	If Ctl Is ToggleButton Then
+		Dim Sw As ToggleButton = Ctl
+		Sw.Selected = Value
+		ApplySwitchStyle(Sw, Value)
+	Else If Ctl Is CheckBox Then
+		Ctl.As(CheckBox).Checked = Value
+	End If
+End Sub
+
+Private Sub ChoiceText (C As ComboBox) As String
+	Dim Jo As JavaObject = C
+	Dim Editor As JavaObject = Jo.RunMethod("getEditor", Null)
+	If Editor.IsInitialized = False Then Return ""
+	Return Editor.RunMethod("getText", Null)
+End Sub
+
+Private Sub SetChoiceText (C As ComboBox, Text As String)
+	Dim Jo As JavaObject = C
+	Dim Editor As JavaObject = Jo.RunMethod("getEditor", Null)
+	If Editor.IsInitialized Then Editor.RunMethod("setText", Array(Text))
+End Sub
+Private Sub dlg_TextChanged (Old As String, New As String)
+	If UpdatingChoice Then Return
+	If ChoiceSearch.IsInitialized = False Then Return
+	Dim C As ComboBox = Sender
+	Dim Jo As JavaObject = C
+	Dim Tag As Object = Jo.RunMethod("getUserData", Null)
+	If Tag = Null Then Return
+	Dim Id As String = Tag
+	If ChoiceSearch.ContainsKey(Id) = False Then Return
+	Dim Pref As Map = Model.GetPreference(Id)
+	Dim PrefOptions As Map = Pref.Get("options")
+	Dim All As List = PrefOptions.Get("items")
+	Dim Exact As Boolean = False
+	For Each It As Map In All
+		If Localization.Text(It.Get("titleKey")) = New Then Exact = True
+	Next
+	UpdatingChoice = True
+	Dim Keep As String = ChoiceText(C)
+	C.Items.Clear
+	Dim Low As String = New.ToLowerCase
+	For Each It As Map In All
+		Dim T As String = Localization.Text(It.Get("titleKey"))
+		If Exact Or New = "" Or T.ToLowerCase.Contains(Low) Then C.Items.Add(T)
+	Next
+	SetChoiceText(C, Keep)
+	UpdatingChoice = False
+End Sub
+Private Sub dlg_SelectedChange (Selected As Boolean)
+	If Sender Is ToggleButton Then ApplySwitchStyle(Sender, Selected)
 End Sub
 Private Sub AttachEscHandler
 	#If B4J

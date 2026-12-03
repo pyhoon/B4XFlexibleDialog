@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0 - switches and searchable choices
+
+- B4J `switch` preferences now render as accent **ToggleButton pills** (selected = on) instead of a checkbox; `checkbox` preferences keep the checkbox.
+- Choice lists with more than 8 options become editable and **filter while typing**; Save resolves the typed display text back to the option value (and reports the normal choice-validation error if nothing matches).
 ## 0.7.0 - checkbox focus padding
 
 - Checkbox/switch focus rings use `-fx-border-insets: -4 -4 -4 -12` and a 6px radius: the accent border sits 12px to the left of the box, so it no longer hugs the checkbox and label. Other controls keep the 2px border at their bounds.
