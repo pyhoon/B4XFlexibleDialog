@@ -1260,7 +1260,7 @@ End Sub
 Private Sub FocusSuffixCheck As String
 	' CheckBox/switch rows need breathing room: draw the ring slightly outside the
 	' control bounds instead of hugging the box and label.
-	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 6; -fx-border-insets: -4;"
+	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 6; -fx-border-insets: -4 -4 -4 -12;"
 End Sub
 
 Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
@@ -1462,57 +1462,6 @@ Private Sub Theme_Click
 	RefreshFileButtons
 End Sub
 
-Private Sub AttachFocus (V As B4XView)
-	#If B4J
-	Try
-		Dim jo As JavaObject = V
-		Dim Listener As Object = jo.CreateEvent("javafx.beans.value.ChangeListener", "PrefsFocus", Null)
-		Dim Prop As JavaObject = jo.RunMethod("focusedProperty", Null)
-		Prop.RunMethod("addListener", Array(Listener))
-	Catch
-		Log("AttachFocus: " & LastException.Message)
-	End Try
-	#End If
-End Sub
-
-Private Sub FocusSuffix As String
-	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
-End Sub
-
-Private Sub FocusSuffixCheck As String
-	' CheckBox/switch rows need breathing room: draw the ring slightly outside the
-	' control bounds instead of hugging the box and label.
-	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 6; -fx-border-insets: -4;"
-End Sub
-
-Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
-	#If B4J
-	Try
-		Dim V As B4XView
-		Try
-			Dim Obs As JavaObject = Args(0)
-			V = Obs.RunMethod("getBean", Null)
-		Catch
-			V = Sender
-		End Try
-		If V.IsInitialized = False Then Return Null
-		Dim Focused As Boolean = Args(2)
-		Dim Suffix As String = FocusSuffix
-		If V Is CheckBox Then Suffix = FocusSuffixCheck
-		Dim Node As JavaObject = V
-		Dim Base As String = Node.RunMethod("getStyle", Null)
-		If Base = Null Then Base = ""
-		If Focused Then
-			Node.RunMethod("setStyle", Array(Base & Suffix))
-		Else
-			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "").Replace(FocusSuffixCheck, "")))
-		End If
-	Catch
-		Log("PrefsFocus: " & LastException.Message)
-	End Try
-	#End If
-	Return Null
-End Sub
 Private Sub ApplyThemeB4A
 	Card.Color = Theme.BackgroundColor
 	Dim FormPanel As B4XView = Form.Panel

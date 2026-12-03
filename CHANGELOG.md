@@ -2,7 +2,7 @@
 
 ## 0.7.0 - checkbox focus padding
 
-- Checkbox/switch focus rings are now drawn with `-fx-border-insets: -4` and a 6px radius, so the accent border sits away from the box and label instead of hugging them. Other controls keep the 2px border at their bounds.
+- Checkbox/switch focus rings use `-fx-border-insets: -4 -4 -4 -12` and a 6px radius: the accent border sits 12px to the left of the box, so it no longer hugs the checkbox and label. Other controls keep the 2px border at their bounds.
 ## 0.6.0 - theme toggle keeps the accent
 
 - `PrefsTheme.Toggle` (the dialog's Theme button) now preserves the active `AccentColor` and `PrimaryButtonTextColor` across light/dark switches, so host branding (e.g. an orange accent) no longer reverts to the library default blue.
