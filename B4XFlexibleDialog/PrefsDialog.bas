@@ -15,6 +15,7 @@ Version=10.7
 Sub Class_Globals
 	#If B4J
 	Private fx As JFX
+	Private xui As XUI
 	Private OwnerForm As Form
 	Private DialogForm As Form
 	Private DialogScroll As ScrollPane
@@ -43,7 +44,9 @@ Sub Class_Globals
 	Private Theme As PrefsTheme
 	Private UpdatingChoice As Boolean
 	Private ChoiceSearch As Map
-	Private SwitchValues As Map
+	Private SwitchStates As Map
+	Private SwitchTracks As Map
+	Private SwitchKnobs As Map
 	#If B4J
 	Private FileProvider As PrefsFileProvider
 	#End If
@@ -89,7 +92,9 @@ Public Sub Initialize (Owner As Object, ValueController As PrefsController, Defi
 	CustomRenderers = Renderers
 	Callback = Target
 	EventPrefix = TargetEvent
-	SwitchValues.Initialize
+	SwitchStates.Initialize
+	SwitchTracks.Initialize
+	SwitchKnobs.Initialize
 End Sub
 
 ' B4A only: hosts the overlay in a caller-owned view (for example a B4XPages
@@ -339,14 +344,29 @@ Private Sub AddPreference (Pref As Map)
       AttachFocus(ActionButton)
 		ActionButtons.Put(Id, ActionButton)
 	Else If TypeName = "switch" Then
-		Dim Sw As Button
-		Sw.Initialize("dlg")
-		Sw.Tag = "switch|" & Id
-		ContentPane.AddView(Sw, 34, RowTop, 96, 34)
-		Controls.Put(Id, Sw)
-		TitleLabels.Put(Id, Sw)
-			SetSwitchValue(Id, Controller.GetValue(Id))
-		AttachFocus(Sw)
+		Dim Lbl As Label
+		Lbl.Initialize("")
+		Lbl.Text = Localization.Text(Pref.Get("titleKey"))
+		Lbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+		ContentPane.AddView(Lbl, 34, RowTop + 4, 220, 28)
+		Dim Host As B4XView = xui.CreatePanel("")
+		ContentPane.AddView(Host, 260, RowTop, 55, 34)
+		Dim Tr As B4XView = xui.CreatePanel("")
+		Host.AddView(Tr, 0, 4, 51, 26)
+		Dim Kn As B4XView = xui.CreatePanel("")
+		Host.AddView(Kn, 3, 7, 20, 20)
+		Dim Overlay As Button
+		Overlay.Initialize("dlg")
+		Overlay.Tag = "switch|" & Id
+		Overlay.Text = ""
+		Overlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
+		Host.AddView(Overlay, 0, 0, 55, 34)
+		Controls.Put(Id, Overlay)
+		TitleLabels.Put(Id, Lbl)
+		SwitchTracks.Put(Id, Tr)
+		SwitchKnobs.Put(Id, Kn)
+		SetSwitchValue(Id, Controller.GetValue(Id))
+		AttachFocus(Overlay)
 	Else If TypeName = "checkbox" Then
 		Dim Check As CheckBox
 		Check.Initialize("dlg")
@@ -1096,8 +1116,8 @@ Private Sub dlg_Click
 		If B.Tag <> Null Then
 			Dim Tag As String = B.Tag
 			If Tag.StartsWith("switch|") Then
-				Dim Id As String = Tag.SubString(7)
-				SetSwitchValue(Id, Not(SwitchValues.GetDefault(Id, False)))
+				Dim SwId As String = Tag.SubString(7)
+				SetSwitchValue(SwId, Not(SwitchStates.GetDefault(SwId, False)))
 				Return
 			End If
 			If Tag.StartsWith("browse|") Then
@@ -1165,8 +1185,8 @@ Private Sub RefreshLocalization
 		For Each Pref As Map In Preferences
 			Dim Id As String = Pref.Get("id")
 			If Pref.Get("type") = "switch" Then
-				Dim Sw As Button = Controls.Get(Id)
-				ApplySwitchStyle(Sw, SwitchValues.GetDefault(Id, False))
+				Dim Lbl As Label = TitleLabels.Get(Id)
+				Lbl.Text = Localization.Text(Pref.Get("titleKey"))
 			Else If Pref.Get("type") = "checkbox" Then
 				Dim Check As CheckBox = Controls.Get(Id)
 				Check.Text = Localization.Text(Pref.Get("titleKey"))
@@ -1238,14 +1258,10 @@ Private Sub Theme_Click
 			Dim Check As CheckBox = Node
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
-		Else If Node Is Button Then
-			Dim Sw As Button = Node
-			Dim Tg As Object = Sw.Tag
-			If Tg <> Null Then
-				Dim TagText As String = Tg
-				If TagText.StartsWith("switch|") Then ApplySwitchStyle(Sw, SwitchValues.GetDefault(TagText.SubString(7), False))
-			End If
 		End If
+	Next
+	For Each Id As String In SwitchStates.Keys
+		SetSwitchValue(Id, SwitchStates.Get(Id))
 	Next
 	For Each Id As String In SectionLabels.Keys
 		Dim SectionTitle As Label = SectionLabels.Get(Id)
@@ -1353,20 +1369,22 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 	#End If
 	Return Null
 End Sub
-Private Sub ApplySwitchStyle (Sw As Button, On As Boolean)
-	If On Then
-		Sw.Text = Localization.Text("ui.on")
-		Sw.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 15; -fx-background-insets: 0; -fx-padding: 3 14 3 14;"
-	Else
-		Sw.Text = Localization.Text("ui.off")
-		Sw.Style = "-fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 15; -fx-background-radius: 15; -fx-background-insets: 0; -fx-padding: 3 14 3 14;"
-	End If
-End Sub
 
 Private Sub SetSwitchValue (Id As String, Value As Boolean)
-	SwitchValues.Put(Id, Value)
-	Dim Sw As Button = Controls.Get(Id)
-	ApplySwitchStyle(Sw, Value)
+	If SwitchStates.IsInitialized = False Then Return
+	SwitchStates.Put(Id, Value)
+	If SwitchTracks.IsInitialized = False Then Return
+	If SwitchTracks.ContainsKey(Id) = False Then Return
+	Dim Tr As B4XView = SwitchTracks.Get(Id)
+	Dim Kn As B4XView = SwitchKnobs.Get(Id)
+	If Value Then
+		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 13dip)
+		Kn.SetLayoutAnimated(0, 28dip, 3dip, 20dip, 20dip)
+	Else
+		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 13dip)
+		Kn.SetLayoutAnimated(0, 3dip, 3dip, 20dip, 20dip)
+	End If
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 10dip)
 End Sub
 
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
@@ -1375,7 +1393,7 @@ Private Sub ReadBoolControl (Ctl As Object) As Boolean
 		Dim Tag As Object = B.Tag
 		If Tag <> Null Then
 			Dim TagText As String = Tag
-			If TagText.StartsWith("switch|") Then Return SwitchValues.GetDefault(TagText.SubString(7), False)
+			If TagText.StartsWith("switch|") Then Return SwitchStates.GetDefault(TagText.SubString(7), False)
 		End If
 	End If
 	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked

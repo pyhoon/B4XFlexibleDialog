@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0 - switches and searchable choices
+## 0.9.0 - classic switch\n\n- B4J `switch` preferences use a small custom classic switch (rounded accent track, white thumb, title label) instead of a ToggleButton, so there is no pressed-state corner flash.\n\n\n## 0.8.0 - switches and searchable choices
 
 - B4J `switch` preferences now render as a custom rounded **ON/OFF button** (accent when on, theme background when off) instead of a ToggleButton pill, avoiding the pressed-state corner flash; `checkbox` preferences keep the checkbox.
 - Choice lists with more than 8 options become editable and **filter while typing**; Save resolves the typed display text back to the option value (and reports the normal choice-validation error if nothing matches).
