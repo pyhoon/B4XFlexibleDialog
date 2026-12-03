@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - header, focus, switch, search polish
+
+- `PrefsTheme`: added `HeaderBackgroundColor` / `HeaderTextColor` (default secondary button colours) and filled out `DialogBorder*`, focus flags and `HeaderClose*` fields.
+- The B4J dialog is undecorated with a custom header: theme background, top/side border only, rounded top corners, X close, and drag support.
+- Custom classic switch (track + thumb) with configurable focus ring; no ToggleButton pressed-state flash.
+- All choice lists are editable and filter on key release; navigation keys (arrows/Enter/Tab/Esc) bypass filtering; Save resolves exact or unique-contains values.
+- Required preferences append a ` *` marker to their title.
 ## 1.0.0 - stable release
 
 - First stable release for B4J and B4A; the public facade and theme API are frozen for 1.x. B4i remains out of scope with compile-only stubs.

@@ -151,7 +151,7 @@ Private Sub ApplyDialogTheme (T As PrefsTheme)
 	T.HeaderCloseText = Chr(0xE5CD)
 	T.HeaderCloseFontFamily = "Material Icons"
 	T.HeaderCloseFontSize = 18
-	'T.SwitchFocusRingVisible = False
+	T.SwitchFocusRingVisible = False
 	'T.FocusRingVisible = False
 End Sub
 

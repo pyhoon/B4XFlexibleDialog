@@ -726,6 +726,20 @@ Private Sub AddPreference (Pref As Map)
 	#If B4J
 	RowTop = RowTop + Theme.RowSpacing + 30
 	#End If
+	#If B4J
+	If Pref.ContainsKey("required") Then
+		If Pref.Get("required") = True Then
+			Dim TNode As Object = TitleLabels.Get(Id)
+			If TNode Is Label Then
+				Dim TL As Label = TNode
+				TL.Text = TL.Text & " *"
+			Else If TNode Is CheckBox Then
+				Dim TC As CheckBox = TNode
+				TC.Text = TC.Text & " *"
+			End If
+		End If
+	End If
+	#End If
 End Sub
 
 Private Sub AddCustomPreference (Pref As Map)

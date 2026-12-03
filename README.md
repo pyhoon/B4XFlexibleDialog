@@ -401,3 +401,19 @@ The project was build-verified with B4JBuilder 10.70 and Java 19 selected by the
 ## Deferred beyond current scope
 
 B4i is not planned for the near term: its facade/page branches and directory picker stay as compile-only stubs so shared source still builds, but no iOS work is scheduled. Also out of scope for now: immediate-save mode, conditional display, advanced validators, advanced styling, and automated GUI testing.
+
+## Theme fields (1.1)
+
+`PrefsTheme` exposes these in addition to the colour set:
+
+| Field | Meaning |
+|---|---|
+| `HeaderBackgroundColor` / `HeaderTextColor` | B4J dialog header bar and title/X (default: secondary button colours). |
+| `DialogBorderVisible` / `DialogBorderWidth` / `DialogBorderColor` / `DialogCornerRadius` | Outer dialog border and corner radius. |
+| `FocusEnabled` | Controls can receive Tab focus. |
+| `FocusRingVisible` | Draw the accent focus border/halo. |
+| `SwitchFocusRingVisible` | Same, for switch preferences only. |
+| `HeaderCloseFocusRingVisible` | Focus ring on the header X. |
+| `HeaderCloseText` / `HeaderCloseFontFamily` / `HeaderCloseFontSize` | Header close glyph and font. |
+
+Header text uses a plain ` *` suffix for required preferences; choice lists longer than 0 items filter while typing.
