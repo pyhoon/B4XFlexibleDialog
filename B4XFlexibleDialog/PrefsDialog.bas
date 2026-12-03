@@ -173,18 +173,17 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, -1, HeaderH)
-	HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
+	HeaderPanel.SetColorAndBorder(xui.Color_Transparent, 0, xui.Color_Transparent, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
-	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
+	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
 	HeaderClose.Text = "X"
 	HeaderClose.Tag = "headerclose"
-	HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
+	HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.AccentColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
 	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth - 20, 6, 32, 32)
-	AttachFocus(HeaderClose)
 	Dim HJo As JavaObject = DialogForm.RootPane
 	Dim HPress As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderPressed", Null)
 	Dim HDrag As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderDragged", Null)
@@ -1304,10 +1303,10 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
-		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
+		HeaderPanel.SetColorAndBorder(xui.Color_Transparent, 0, xui.Color_Transparent, 0)
+		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
-		HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
+		HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.AccentColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
 	End If
 	For Each Id As String In TitleLabels.Keys
 		Dim Node As Object = TitleLabels.Get(Id)
@@ -1531,7 +1530,14 @@ End Sub
 Private Sub ChoiceKey_Event (MethodName As String, Args() As Object) As Object
 	Dim Ed As JavaObject = Sender
 	Dim Tag As Object = Ed.RunMethod("getUserData", Null)
-	If Tag <> Null Then ApplyChoiceFilter(Tag, Ed.RunMethod("getText", Null), Ed)
+	If Tag = Null Then Return Null
+	Dim Ev As JavaObject = Args(0)
+	Dim Code As String = "" & Ev.RunMethod("getCode", Null)
+	Select Code
+		Case "UP", "DOWN", "LEFT", "RIGHT", "ENTER", "TAB", "ESCAPE", "HOME", "END", "PAGE_UP", "PAGE_DOWN"
+			Return Null
+	End Select
+	ApplyChoiceFilter(Tag, Ed.RunMethod("getText", Null), Ed)
 	Return Null
 End Sub
 Private Sub FormX As Double
