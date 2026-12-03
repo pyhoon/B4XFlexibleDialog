@@ -213,6 +213,7 @@ Private Sub ShowB4J As Boolean
 		StatusLabel.Text = BuildError
 		StatusLabel.TextColor = fx.Colors.From32Bit(Theme.ErrorTextColor)
 	End If
+	AttachEscHandler
 	DialogForm.ShowAndWait
 	If Saved = False Then Controller.CancelDraft
 	DisposeCustomHandles
@@ -1278,6 +1279,33 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 		End If
 	Catch
 		Log("PrefsFocus: " & LastException.Message)
+	End Try
+	#End If
+	Return Null
+End Sub
+Private Sub AttachEscHandler
+	#If B4J
+	Try
+		Dim Root As JavaObject = DialogForm.RootPane
+		Dim Handler As Object = Root.CreateEvent("javafx.event.EventHandler", "DialogEsc", Null)
+		Dim KeyEvent As JavaObject
+		KeyEvent.InitializeStatic("javafx.scene.input.KeyEvent")
+		Root.RunMethod("addEventFilter", Array(KeyEvent.GetField("KEY_PRESSED"), Handler))
+	Catch
+		Log("AttachEscHandler: " & LastException.Message)
+	End Try
+	#End If
+End Sub
+
+Private Sub DialogEsc_Event (MethodName As String, Args() As Object) As Object
+	#If B4J
+	Try
+		Dim Event As JavaObject = Args(0)
+		If ("" & Event.RunMethod("getCode", Null)) = "ESCAPE" Then
+			If DialogForm.Visible Then DialogForm.Close
+		End If
+	Catch
+		Log("DialogEsc: " & LastException.Message)
 	End Try
 	#End If
 	Return Null

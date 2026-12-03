@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.5.0 - Esc cancels
+
+- The modal dialog installs a `KEY_PRESSED` filter on its root: **Esc** closes it exactly like the Cancel button (`Saved = False`, draft discarded). Works while focus is inside any control.
 ## 0.4.0 - focus visibility
 
 - Inputs, choices, date fields, checkboxes/check buttons and action/secondary buttons now draw the JavaFX **faint focus halo** (`rgba(accent, 0.45)`) instead of suppressing it (`transparent`).
