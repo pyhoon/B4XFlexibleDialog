@@ -50,6 +50,7 @@ Sub Class_Globals
 	Private Theme As PrefsTheme
 	Private UpdatingChoice As Boolean
 	Private ChoiceSearch As Map
+	Private ChoiceLastFilter As Map
 	Private SwitchStates As Map
 	Private SwitchTracks As Map
 	Private SwitchKnobs As Map
@@ -98,6 +99,7 @@ Public Sub Initialize (Owner As Object, ValueController As PrefsController, Defi
 	CustomRenderers = Renderers
 	Callback = Target
 	EventPrefix = TargetEvent
+	ChoiceLastFilter.Initialize
 	SwitchStates.Initialize
 	SwitchTracks.Initialize
 	SwitchKnobs.Initialize
@@ -171,16 +173,16 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, -1, HeaderH)
-	HeaderPanel.SetColorAndBorder(Theme.InputBackgroundColor, 1dip, Theme.InputBorderColor, 0)
+	HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
-	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
 	HeaderClose.Text = "X"
 	HeaderClose.Tag = "headerclose"
-	HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
+	HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
 	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth - 20, 6, 32, 32)
 	AttachFocus(HeaderClose)
 	Dim HJo As JavaObject = DialogForm.RootPane
@@ -381,17 +383,17 @@ Private Sub AddPreference (Pref As Map)
 		Lbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		ContentPane.AddView(Lbl, 34, RowTop + 4, 220, 28)
 		Dim Host As B4XView = xui.CreatePanel("")
-		ContentPane.AddView(Host, 260, RowTop + 6, 48, 26)
+		ContentPane.AddView(Host, 260, RowTop + 4, 52, 30)
 		Dim Tr As B4XView = xui.CreatePanel("")
-		Host.AddView(Tr, 0, 0, 48, 24)
+		Host.AddView(Tr, 2, 3, 48, 24)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 4, 4, 16, 16)
+		Host.AddView(Kn, 4, 6, 18, 18)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
 		Overlay.Text = ""
 		Overlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
-		Host.AddView(Overlay, 0, 0, 48, 26)
+		Host.AddView(Overlay, 0, 0, 52, 30)
 		Controls.Put(Id, Overlay)
 		TitleLabels.Put(Id, Lbl)
 		SwitchTracks.Put(Id, Tr)
@@ -881,8 +883,8 @@ Public Sub SaveDraft As Boolean
 				Dim MultilineInput As TextArea = Controls.Get(Id)
 				Value = MultilineInput.Text
 			Case "switch", "checkbox"
-				Dim Check As CheckBox = Controls.Get(Id)
-				Value = Check.Checked
+      Value = ReadBoolControl(Controls.Get(Id))
+
 			Case "multichoice"
 				Dim Multi As ListView = Controls.Get(Id)
 				Dim SelectedIndices As List = Multi.GetSelectedIndices
@@ -967,8 +969,8 @@ Public Sub SaveDraft As Boolean
 					Value = Input.Text
 				End If
 			Case "switch", "checkbox"
-				Dim Check As CheckBox = Controls.Get(Id)
-				Value = Check.Checked
+      Value = ReadBoolControl(Controls.Get(Id))
+
 			Case "choice"
 				Dim Selector As Spinner = Controls.Get(Id)
 				If Selector.SelectedIndex < 0 Then
@@ -1302,10 +1304,10 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.SetColorAndBorder(Theme.InputBackgroundColor, 1dip, Theme.InputBorderColor, 0)
-		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+		HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
+		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
-		HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
+		HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
 	End If
 	For Each Id As String In TitleLabels.Keys
 		Dim Node As Object = TitleLabels.Get(Id)
@@ -1437,12 +1439,12 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Dim Kn As B4XView = SwitchKnobs.Get(Id)
 	If Value Then
 		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 28dip, 4dip, 16dip, 16dip)
+		Kn.SetLayoutAnimated(0, 30dip, 6dip, 18dip, 18dip)
 	Else
 		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 4dip, 4dip, 16dip, 16dip)
+		Kn.SetLayoutAnimated(0, 4dip, 6dip, 18dip, 18dip)
 	End If
-	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 9dip)
 End Sub
 
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
@@ -1488,6 +1490,10 @@ Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 	If ChoiceSearch.IsInitialized = False Then Return
 	If ChoiceSearch.ContainsKey(Id) = False Then Return
 	Dim C As ComboBox = Controls.Get(Id)
+	If ChoiceLastFilter.IsInitialized Then
+		If ChoiceLastFilter.GetDefault(Id, "") = New Then Return
+	End If
+	ChoiceLastFilter.Put(Id, New)
 	Dim Pref As Map = Model.GetPreference(Id)
 	Dim PrefOptions As Map = Pref.Get("options")
 	Dim All As List = PrefOptions.Get("items")
