@@ -18,6 +18,25 @@ Sub Class_Globals
 	Public RowSpacing As Int
 	Public SectionSpacing As Int
 	Public ButtonStyle As String
+	' Control focus behaviour. Set these on the theme object returned by
+	' GetTheme before Show/CreatePage (B4J renderers):
+	'   FocusEnabled             - controls can receive keyboard focus (Tab navigation).
+	'   FocusRingVisible         - draw the accent border/faint halo around the focused control.
+	'   SwitchFocusRingVisible   - draw the focus ring for switch preferences (others unaffected).
+	Public FocusEnabled As Boolean
+	Public FocusRingVisible As Boolean
+	Public SwitchFocusRingVisible As Boolean
+	' Modal dialog frame and header close button.
+	'   DialogBorder*           - outer border of the modal dialog (B4J root and B4A card).
+	'   HeaderClose*            - the X button's glyph, font, and focus ring (B4J header).
+	Public DialogBorderVisible As Boolean
+	Public DialogBorderWidth As Int
+	Public DialogBorderColor As Int
+	Public DialogCornerRadius As Int
+	Public HeaderCloseFocusRingVisible As Boolean
+	Public HeaderCloseText As String
+	Public HeaderCloseFontFamily As String
+	Public HeaderCloseFontSize As Int
 End Sub
 
 Public Sub Initialize(Dark As Boolean)
@@ -25,6 +44,17 @@ Public Sub Initialize(Dark As Boolean)
 	RowSpacing = 12
 	SectionSpacing = 18
 	ButtonStyle = "-fx-font-weight: bold;"
+	FocusEnabled = True
+	FocusRingVisible = True
+	SwitchFocusRingVisible = True
+	DialogBorderVisible = False
+	DialogBorderWidth = 1
+	DialogBorderColor = InputBorderColor
+	DialogCornerRadius = 0
+	HeaderCloseFocusRingVisible = False
+	HeaderCloseText = "X"
+	HeaderCloseFontFamily = ""
+	HeaderCloseFontSize = 18
 End Sub
 
 Private Sub ApplyTheme(Dark As Boolean)

@@ -918,7 +918,11 @@ Public Sub RefreshTheme
 		If ControlTypes.Get(Id) = "switch" Or ControlTypes.Get(Id) = "checkbox" Then
 			Dim Check As CheckBox = Controls.Get(Id)
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-			Check.Style = CheckCss
+			If ControlTypes.Get(Id) = "switch" Then
+				Check.Style = SwitchCheckCss
+			Else
+				Check.Style = CheckCss
+			End If
 		Else
 			Dim Title As Label = TitleLabels.Get(Id)
 			Title.TextColor = fx.Colors.From32Bit(Theme.TextColor)
@@ -949,7 +953,7 @@ Public Sub RefreshTheme
 			DateInput.Style = InputCss
 		Else If ControlTypes.Get(Id) = "slider" Then
 			Dim ValueSlider As Slider = Controls.Get(Id)
-			ValueSlider.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & ";"
+			ValueSlider.Style = SliderCss
 			Dim SliderValueLabel As Label = SliderLabels.Get(Id)
 			SliderValueLabel.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		Else If ControlTypes.Get(Id) = "custom" Then
@@ -958,9 +962,10 @@ Public Sub RefreshTheme
 	Next
 	For Each Id As String In ActionButtons.Keys
 		Dim ActionButton As Button = ActionButtons.Get(Id)
-		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 	Next
 	ApplyButtonStyles
+	ApplyFocusPolicy
 	#Else If B4A
 	For Each Id As String In Controls.Keys
 		If ControlTypes.Get(Id) = "custom" Then RefreshCustom(Id, ReadCustom(Id))
@@ -986,12 +991,12 @@ End Sub
 
 Private Sub ApplyButtonStyles
 	SaveButton.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
-	SaveButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-weight: bold; -fx-background-radius: 4;"
+	SaveButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-weight: bold; -fx-background-radius: 4; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 	CancelButton.TextColor = fx.Colors.From32Bit(Theme.SecondaryButtonTextColor)
-	CancelButton.Style = "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4;"
+	CancelButton.Style = "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 	ResetButton.TextColor = fx.Colors.From32Bit(Theme.SecondaryButtonTextColor)
-	ResetButton.Style = "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4;"
-	Dim SecondaryStyle As String = "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4;"
+	ResetButton.Style = "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+	Dim SecondaryStyle As String = "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 	For Each ButtonId As String In BrowseButtons.Keys
 		Dim BrowseButton As Button = BrowseButtons.Get(ButtonId)
 		BrowseButton.Style = SecondaryStyle
@@ -1002,12 +1007,63 @@ Private Sub ApplyButtonStyles
 	Next
 End Sub
 
+Private Sub ApplyFocusPolicy
+	#If B4J
+	For Each Id As String In Controls.Keys
+		Dim ControlType As String = ControlTypes.Get(Id)
+		If ControlType <> "custom" And ControlType <> "action" And ControlType <> "label" Then ApplyFocusability(Controls.Get(Id))
+	Next
+	For Each Id As String In ActionButtons.Keys
+		ApplyFocusability(ActionButtons.Get(Id))
+	Next
+	For Each Id As String In BrowseButtons.Keys
+		ApplyFocusability(BrowseButtons.Get(Id))
+	Next
+	For Each Id As String In ClearButtons.Keys
+		ApplyFocusability(ClearButtons.Get(Id))
+	Next
+	ApplyFocusability(SaveButton)
+	ApplyFocusability(CancelButton)
+	ApplyFocusability(ResetButton)
+	#End If
+End Sub
+
+Private Sub ApplyFocusability (V As B4XView)
+	#If B4J
+	Try
+		Dim Jo As JavaObject = V
+		Jo.RunMethod("setFocusTraversable", Array(Theme.FocusEnabled))
+	Catch
+		Log("ApplyFocusability: " & LastException.Message)
+	End Try
+	#End If
+End Sub
+
+Private Sub FocusColorCss As String
+	If Theme.FocusRingVisible Then Return ColorCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
+
+Private Sub FaintFocusCss As String
+	If Theme.FocusRingVisible Then Return FaintCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
+
+Private Sub SliderCss As String
+	Return "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+End Sub
+
 Private Sub InputCss As String
-	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
+	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
 End Sub
 
 Private Sub CheckCss As String
-	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & ";"
+	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+End Sub
+
+Private Sub SwitchCheckCss As String
+	If Theme.SwitchFocusRingVisible Then Return CheckCss
+	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
 End Sub
 
 Private Sub ColorCss(Color As Int) As String

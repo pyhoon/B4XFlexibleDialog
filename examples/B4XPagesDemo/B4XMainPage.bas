@@ -94,6 +94,20 @@ Private Sub Setup
 	Facade.SetDictionary("ms", Ms)
 	Facade.SetLanguage("en")
 	Facade.SetTheme(Facade.CreateLightTheme)
+	#If B4J
+	' Load the icon face before the dialog builds its header.
+	xui.CreateMaterialIcons(18)
+	' Exercise the desktop-only modal frame and icon close button options.
+	Dim DemoTheme As PrefsTheme = Facade.GetTheme
+	DemoTheme.DialogBorderVisible = True
+	DemoTheme.DialogBorderWidth = 1
+	DemoTheme.DialogBorderColor = xui.Color_DarkGray'DemoTheme.AccentColor
+	DemoTheme.DialogCornerRadius = 12
+	DemoTheme.HeaderCloseFocusRingVisible = True
+	DemoTheme.HeaderCloseText = Chr(0xE5CD)
+	DemoTheme.HeaderCloseFontFamily = "Material Icons"
+	DemoTheme.HeaderCloseFontSize = 18
+	#End If
 	If Facade.LoadDefinition(File.ReadString(File.DirAssets, "settings.json")) = False Then
 		Log("Definition error: " & Facade.LastError)
 		Return

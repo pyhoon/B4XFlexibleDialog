@@ -25,6 +25,7 @@ Sub Class_Globals
 	Private DragStartX, DragStartY, DragLeft, DragTop As Double
 	Private HeaderHeight As Int = 44
 	Private Dragging As Boolean
+	Private DialogHeight As Int
 	#Else If B4A
 	Private OwnerForm As Activity
 	Private OverlayPanel As Panel
@@ -162,11 +163,16 @@ Private Sub ShowB4J As Boolean
 		If Preference.Get("type") = "multichoice" Then MultichoiceCount = MultichoiceCount + 1
 	Next
 	Dim Height As Int = Min(600, Max(380, 220 + PreferenceCount * 56 + SectionCount * 36 + MultilineCount * 52 + MultichoiceCount * 62))
+	DialogHeight = Height
 	DialogForm.Initialize("dlg", ContentWidth + 40, Height)
 	DialogForm.Title = Localization.Text(Model.GetTitleKey)
 	DialogForm.SetOwner(OwnerForm)
 	DialogForm.Resizable = False
-	DialogForm.SetFormStyle("UNDECORATED")
+	If Theme.DialogCornerRadius > 0 Then
+		DialogForm.SetFormStyle("TRANSPARENT")
+	Else
+		DialogForm.SetFormStyle("UNDECORATED")
+	End If
 	DialogForm.Stylesheets.Add(File.GetUri(File.DirAssets, "prefs.css"))
 	DialogForm.RootPane.StyleClasses.Add("prefs-surface")
 	ApplyTheme
@@ -180,10 +186,12 @@ Private Sub ShowB4J As Boolean
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
-	HeaderClose.Text = "X"
+	HeaderClose.Text = Theme.HeaderCloseText
 	HeaderClose.Tag = "headerclose"
-	HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
-	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth - 20, 6, 32, 32)
+	HeaderClose.Style = HeaderCloseCss
+	Dim CloseSize As Int = Max(32, Theme.HeaderCloseFontSize + 12)
+	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth + 40 - CloseSize - 8, 6, CloseSize, CloseSize)
+	AttachFocus(HeaderClose)
 	Dim HJo As JavaObject = DialogForm.RootPane
 	Dim HPress As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderPressed", Null)
 	Dim HDrag As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderDragged", Null)
@@ -371,7 +379,7 @@ Private Sub AddPreference (Pref As Map)
 		ActionButton.Initialize("prefsAction")
 		ActionButton.Tag = Id
 		ActionButton.Text = Localization.Text(Pref.Get("titleKey"))
-		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 		ContentPane.AddView(ActionButton, InputLeft, RowTop, 260, 34)
       AttachFocus(ActionButton)
 		ActionButtons.Put(Id, ActionButton)
@@ -392,6 +400,7 @@ Private Sub AddPreference (Pref As Map)
 		Overlay.Tag = "switch|" & Id
 		Overlay.Text = ""
 		Overlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
+		If Theme.FocusRingVisible = False Or Theme.SwitchFocusRingVisible = False Then Overlay.Style = Overlay.Style & " -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
 		Host.AddView(Overlay, 0, 0, 56, 32)
 		Controls.Put(Id, Overlay)
 		TitleLabels.Put(Id, Lbl)
@@ -404,7 +413,7 @@ Private Sub AddPreference (Pref As Map)
 		Check.Initialize("dlg")
 		Check.Text = Localization.Text(Pref.Get("titleKey"))
 		Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 		Check.Checked = Controller.GetValue(Id)
 		ContentPane.AddView(Check, 34, RowTop, ContentWidth - 80, 34)
 		Controls.Put(Id, Check)
@@ -484,7 +493,7 @@ Private Sub AddPreference (Pref As Map)
 			If SliderOptions.ContainsKey("min") Then ValueSlider.MinValue = SliderOptions.Get("min") Else ValueSlider.MinValue = 0
 			If SliderOptions.ContainsKey("max") Then ValueSlider.MaxValue = SliderOptions.Get("max") Else ValueSlider.MaxValue = 100
 			ValueSlider.Value = Controller.GetValue(Id)
-			ValueSlider.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & ";"
+			ValueSlider.Style = SliderCss
 			ContentPane.AddView(ValueSlider, InputLeft, RowTop, 380, 34)
       AttachFocus(ValueSlider)
 			Controls.Put(Id, ValueSlider)
@@ -1156,6 +1165,19 @@ Private Sub SetStatus (Message As String)
 	#End If
 End Sub
 
+Private Sub ReadBoolControl (Ctl As Object) As Boolean
+	If Ctl Is Button Then
+		Dim B As Button = Ctl
+		Dim Tag As Object = B.Tag
+		If Tag <> Null Then
+			Dim TagText As String = Tag
+			If TagText.StartsWith("switch|") Then Return SwitchStates.GetDefault(TagText.SubString(7), False)
+		End If
+	End If
+	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked
+	Return False
+End Sub
+
 #If B4J
 Private Sub dlg_Click
 	Dim Source As Object = Sender
@@ -1306,7 +1328,8 @@ Private Sub Theme_Click
 		HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
 		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
-		HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
+		HeaderClose.Text = Theme.HeaderCloseText
+		HeaderClose.Style = HeaderCloseCss
 	End If
 	For Each Id As String In TitleLabels.Keys
 		Dim Node As Object = TitleLabels.Get(Id)
@@ -1316,7 +1339,7 @@ Private Sub Theme_Click
 		Else If Node Is CheckBox Then
 			Dim Check As CheckBox = Node
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 		End If
 	Next
 	For Each Id As String In SwitchStates.Keys
@@ -1348,7 +1371,7 @@ Private Sub Theme_Click
 			DateInput.Style = InputCss
 		Else If TypeName = "slider" Then
 			Dim ValueSlider As Slider = Controls.Get(Id)
-			ValueSlider.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & ";"
+			ValueSlider.Style = SliderCss
 			Dim SliderValueLabel As Label = SliderLabels.Get(Id)
 			SliderValueLabel.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		Else If TypeName = "custom" Then
@@ -1357,7 +1380,7 @@ Private Sub Theme_Click
 	Next
 	For Each Id As String In ActionButtons.Keys
 		Dim ActionButton As Button = ActionButtons.Get(Id)
-		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 	Next
 	RefreshFileButtons
 	RefreshButtons
@@ -1378,6 +1401,7 @@ Private Sub dlg_ValueChange(Value As Double)
 End Sub
 
 Private Sub AttachFocus (V As B4XView)
+	ApplyFocusability(V)
 	#If B4J
 	Try
 		Dim jo As JavaObject = V
@@ -1391,13 +1415,42 @@ Private Sub AttachFocus (V As B4XView)
 End Sub
 
 Private Sub FocusSuffix As String
+	If Theme.FocusRingVisible = False Then Return ""
 	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
 End Sub
 
 Private Sub FocusSuffixCheck As String
+	If Theme.FocusRingVisible = False Then Return ""
 	' CheckBox/switch rows need breathing room: draw the ring slightly outside the
 	' control bounds instead of hugging the box and label.
 	Return " -fx-border-color: " & ColorCss(Theme.AccentColor) & "; -fx-border-width: 2; -fx-border-radius: 6; -fx-border-insets: -4 -4 -4 -12;"
+End Sub
+
+Private Sub FocusSuffixHeaderClose As String
+	If Theme.FocusRingVisible = False Or Theme.HeaderCloseFocusRingVisible = False Then Return ""
+	' The header uses the accent color as its background, so an accent-colored
+	' ring disappears. Use the header text color (which is chosen to contrast
+	' with the accent) for the close button ring.
+	Return " -fx-border-color: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-border-width: 2; -fx-border-radius: 4;"
+End Sub
+
+Private Sub StripFocusSuffix (Base As String) As String
+	If FocusSuffix <> "" Then Base = Base.Replace(FocusSuffix, "")
+	If FocusSuffixCheck <> "" Then Base = Base.Replace(FocusSuffixCheck, "")
+	If FocusSuffixHeaderClose <> "" Then Base = Base.Replace(FocusSuffixHeaderClose, "")
+	Return Base
+End Sub
+
+Private Sub IsSwitchOverlay (V As B4XView) As Boolean
+	Dim TagValue As Object = V.Tag
+	If TagValue = Null Then Return False
+	Return ("" & TagValue).StartsWith("switch|")
+End Sub
+
+Private Sub IsHeaderClose (V As B4XView) As Boolean
+	Dim TagValue As Object = V.Tag
+	If TagValue = Null Then Return False
+	Return ("" & TagValue) = "headerclose"
 End Sub
 
 Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
@@ -1413,20 +1466,67 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 		If V.IsInitialized = False Then Return Null
 		Dim Focused As Boolean = Args(2)
 		Dim Suffix As String = FocusSuffix
-		If V Is CheckBox Then Suffix = FocusSuffixCheck
+		If V Is CheckBox Then
+			Suffix = FocusSuffixCheck
+		Else If IsSwitchOverlay(V) Then
+			If Theme.SwitchFocusRingVisible = False Then Suffix = ""
+		Else If IsHeaderClose(V) Then
+			If Theme.HeaderCloseFocusRingVisible = False Then
+				Suffix = ""
+			Else
+				Suffix = FocusSuffixHeaderClose
+			End If
+		End If
 		Dim Node As JavaObject = V
 		Dim Base As String = Node.RunMethod("getStyle", Null)
 		If Base = Null Then Base = ""
-		If Focused Then
+		Base = StripFocusSuffix(Base)
+		If Focused And Theme.FocusEnabled And Suffix <> "" Then
 			Node.RunMethod("setStyle", Array(Base & Suffix))
 		Else
-			Node.RunMethod("setStyle", Array(Base.Replace(FocusSuffix, "").Replace(FocusSuffixCheck, "")))
+			Node.RunMethod("setStyle", Array(Base))
 		End If
 	Catch
 		Log("PrefsFocus: " & LastException.Message)
 	End Try
 	#End If
 	Return Null
+End Sub
+
+Private Sub ApplyFocusability (V As B4XView)
+	#If B4J
+	Try
+		Dim Jo As JavaObject = V
+		Jo.RunMethod("setFocusTraversable", Array(Theme.FocusEnabled))
+	Catch
+		Log("ApplyFocusability: " & LastException.Message)
+	End Try
+	#End If
+End Sub
+
+Private Sub FocusColorCss As String
+	If Theme.FocusRingVisible Then Return ColorCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
+
+Private Sub FaintFocusCss As String
+	If Theme.FocusRingVisible Then Return FaintCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
+
+Private Sub SliderCss As String
+	Return "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+End Sub
+
+Private Sub HeaderCloseCss As String
+	Dim Css As String = "-fx-background-color: transparent; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
+	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
+	If Theme.FocusRingVisible And Theme.HeaderCloseFocusRingVisible Then
+		Css = Css & " -fx-focus-color: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.PrimaryButtonTextColor) & ";"
+	Else
+		Css = Css & " -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
+	End If
+	Return Css
 End Sub
 
 Private Sub SetSwitchValue (Id As String, Value As Boolean)
@@ -1444,19 +1544,6 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 		Kn.SetLayoutAnimated(0, 10dip, 8dip, 16dip, 16dip)
 	End If
 	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
-End Sub
-
-Private Sub ReadBoolControl (Ctl As Object) As Boolean
-	If Ctl Is Button Then
-		Dim B As Button = Ctl
-		Dim Tag As Object = B.Tag
-		If Tag <> Null Then
-			Dim TagText As String = Tag
-			If TagText.StartsWith("switch|") Then Return SwitchStates.GetDefault(TagText.SubString(7), False)
-		End If
-	End If
-	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked
-	Return False
 End Sub
 
 Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
@@ -1606,8 +1693,39 @@ Private Sub DialogEsc_Event (MethodName As String, Args() As Object) As Object
 	Return Null
 End Sub
 Private Sub ApplyTheme
-	DialogForm.BackColor = fx.Colors.From32Bit(Theme.BackgroundColor)
-	DialogForm.RootPane.Style = "-fx-background-color: " & ColorCss(Theme.BackgroundColor) & "; -prefs-input-bg: " & ColorCss(Theme.InputBackgroundColor) & "; -prefs-input-text: " & ColorCss(Theme.TextColor) & "; -prefs-input-border: " & ColorCss(Theme.InputBorderColor) & "; -prefs-accent: " & ColorCss(Theme.AccentColor) & "; -prefs-checkmark-text: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
+	Dim Radius As Int = Max(0, Theme.DialogCornerRadius)
+	Dim Css As String = "-fx-background-color: " & ColorCss(Theme.BackgroundColor) & "; -prefs-input-bg: " & ColorCss(Theme.InputBackgroundColor) & "; -prefs-input-text: " & ColorCss(Theme.TextColor) & "; -prefs-input-border: " & ColorCss(Theme.InputBorderColor) & "; -prefs-accent: " & ColorCss(Theme.AccentColor) & "; -prefs-checkmark-text: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
+	If Radius > 0 Then Css = Css & " -fx-background-radius: " & Radius & "; -fx-border-radius: " & Radius & ";"
+	If Theme.DialogBorderVisible And Theme.DialogBorderWidth > 0 Then Css = Css & " -fx-border-color: " & ColorCss(Theme.DialogBorderColor) & "; -fx-border-width: " & Theme.DialogBorderWidth & ";"
+	If Radius > 0 Then
+		DialogForm.BackColor = fx.Colors.From32Bit(0)
+	Else
+		DialogForm.BackColor = fx.Colors.From32Bit(Theme.BackgroundColor)
+	End If
+	DialogForm.RootPane.Style = Css
+	ApplyDialogClip
+End Sub
+
+Private Sub ApplyDialogClip
+	Try
+		Dim Root As JavaObject = DialogForm.RootPane
+		Dim Radius As Int = Max(0, Theme.DialogCornerRadius)
+		If Radius = 0 Then
+			Dim NoClip As Object = Null
+			Root.RunMethod("setClip", Array(NoClip))
+			Return
+		End If
+		Dim W As Double = ContentWidth + 40
+		Dim H As Double = DialogHeight
+		Dim Arc As Double = Radius * 2
+		Dim Clipper As JavaObject
+		Clipper.InitializeNewInstance("javafx.scene.shape.Rectangle", Array(0.0, 0.0, W, H))
+		Clipper.RunMethod("setArcWidth", Array(Arc))
+		Clipper.RunMethod("setArcHeight", Array(Arc))
+		Root.RunMethod("setClip", Array(Clipper))
+	Catch
+		Log("ApplyDialogClip: " & LastException.Message)
+	End Try
 End Sub
 
 Private Sub RefreshButtons
@@ -1617,7 +1735,7 @@ Private Sub RefreshButtons
 	LanguageButton.Text = Localization.Text("ui.language")
 	ThemeButton.Text = Localization.Text("ui.theme")
 	SaveButton.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
-	SaveButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-weight: bold; -fx-background-radius: 4;"
+	SaveButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-weight: bold; -fx-background-radius: 4; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 	CancelButton.TextColor = fx.Colors.From32Bit(Theme.SecondaryButtonTextColor)
 	CancelButton.Style = SecondaryButtonCss
 	ResetButton.TextColor = fx.Colors.From32Bit(Theme.SecondaryButtonTextColor)
@@ -1629,11 +1747,11 @@ Private Sub RefreshButtons
 End Sub
 
 Private Sub InputCss As String
-	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
+	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
 End Sub
 
 Private Sub SecondaryButtonCss As String
-	Return "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
+	Return "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 End Sub
 
 Private Sub ColorCss(Color As Int) As String
@@ -1741,7 +1859,7 @@ End Sub
 
 Private Sub Theme_Click
 	Theme.Toggle
-	ApplyTheme
+	ApplyThemeB4A
 	For Each Id As String In Controls.Keys
 		Dim TypeName As String = ControlTypes.Get(Id)
 		If TypeName = "custom" Then RefreshCustom(Id, ReadCustom(Id))
@@ -1750,7 +1868,19 @@ Private Sub Theme_Click
 End Sub
 
 Private Sub ApplyThemeB4A
-	Card.Color = Theme.BackgroundColor
+	Dim Radius As Int = Max(0, Theme.DialogCornerRadius)
+	If Theme.DialogBorderVisible Or Radius > 0 Then
+		Dim BorderWidth As Int = 0
+		Dim BorderColor As Int = 0
+		If Theme.DialogBorderVisible Then
+			BorderWidth = Theme.DialogBorderWidth
+			BorderColor = Theme.DialogBorderColor
+		End If
+		Dim CardView As B4XView = Card
+		CardView.SetColorAndBorder(Theme.BackgroundColor, BorderWidth, BorderColor, Radius)
+	Else
+		Card.Color = Theme.BackgroundColor
+	End If
 	Dim FormPanel As B4XView = Form.Panel
 	FormPanel.Color = Theme.BackgroundColor
 	TitleLabel.TextColor = Theme.TextColor

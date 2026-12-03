@@ -122,6 +122,14 @@ Private Sub RunThemeChecks
 	Dark.Initialize(True)
 	Check("light theme initializes", Light.IsDark = False)
 	Check("dark theme initializes", Dark.IsDark)
+	Check("focus enabled by default", Light.FocusEnabled)
+	Check("focus ring visible by default", Light.FocusRingVisible)
+	Check("switch focus ring visible by default", Light.SwitchFocusRingVisible)
+	Check("dialog border hidden by default", Light.DialogBorderVisible = False)
+	Check("dialog corners are square by default", Light.DialogCornerRadius = 0)
+	Check("dialog border color defaults to input border", Light.DialogBorderColor = Light.InputBorderColor)
+	Check("close button focus ring hidden by default", Light.HeaderCloseFocusRingVisible = False)
+	Check("close button text defaults to X", Light.HeaderCloseText = "X")
 	Dark.Toggle
 	Check("theme toggle flips state", Dark.IsDark = False)
 End Sub

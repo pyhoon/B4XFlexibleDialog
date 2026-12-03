@@ -62,7 +62,11 @@ Sub AppStart (Form1 As Form, Args() As String)
 	Prefs.SetDictionary("en", En)
 	Prefs.SetDictionary("ms", Ms)
 	Prefs.SetLanguage("en")
-	Prefs.SetTheme(Prefs.CreateLightTheme)
+	' Load the icon face before the dialog builds its header.
+	xui.CreateMaterialIcons(18)
+	Dim DemoTheme As PrefsTheme = Prefs.CreateLightTheme
+	ApplyDialogTheme(DemoTheme)
+	Prefs.SetTheme(DemoTheme)
 	Dim Definition As String = File.ReadString(File.DirAssets, "settings.json")
 	If Prefs.LoadDefinition(Definition) = False Then
 		fx.Msgbox(MainForm, Prefs.LastError, "Definition error")
@@ -82,6 +86,7 @@ Sub AppStart (Form1 As Form, Args() As String)
 	RunCoreChecks(Definition)
 	RunStoreChecks(Definition)
 	RunFacadeChecks
+	ApplyDialogTheme(Prefs.GetTheme)
 	RunSelfTest
 	PageHost.Initialize("host")
 	MainForm.RootPane.AddNode(PageHost, 280, 15, 780, 690)
@@ -125,13 +130,29 @@ Private Sub mainLanguage_Click
 End Sub
 
 Private Sub mainTheme_Click
+	Dim DemoTheme As PrefsTheme
 	If Prefs.IsDarkTheme Then
-		Prefs.SetTheme(Prefs.CreateLightTheme)
+		DemoTheme = Prefs.CreateLightTheme
 	Else
-		Prefs.SetTheme(Prefs.CreateDarkTheme)
+		DemoTheme = Prefs.CreateDarkTheme
 	End If
+	ApplyDialogTheme(DemoTheme)
+	Prefs.SetTheme(DemoTheme)
 	Log("Demo theme changed. Dark=" & Prefs.IsDarkTheme)
 	UpdateDemoAppearance
+End Sub
+
+Private Sub ApplyDialogTheme (T As PrefsTheme)
+	T.DialogBorderVisible = True
+	T.DialogBorderWidth = 1
+	T.DialogBorderColor = xui.Color_DarkGray
+	T.DialogCornerRadius = 9
+	T.HeaderCloseFocusRingVisible = True
+	T.HeaderCloseText = Chr(0xE5CD)
+	T.HeaderCloseFontFamily = "Material Icons"
+	T.HeaderCloseFontSize = 18
+	'T.SwitchFocusRingVisible = False
+	'T.FocusRingVisible = False
 End Sub
 
 Private Sub mainPage_Click

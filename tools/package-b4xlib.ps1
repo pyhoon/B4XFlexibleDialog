@@ -21,10 +21,10 @@
     by the examples stays in sync. Pass -SkipInstall to only build dist/.
 
 .EXAMPLE
-    powershell -File tools/package-b4xlib.ps1 -Version 0.2
+    powershell -File tools/package-b4xlib.ps1 -Version 1.0
 
 .EXAMPLE
-    powershell -File tools/package-b4xlib.ps1 -Version 0.2 -SkipInstall
+    powershell -File tools/package-b4xlib.ps1 -Version 1.0 -SkipInstall
 #>
 [CmdletBinding()]
 param(
@@ -33,7 +33,7 @@ param(
     [string]$B4ASourceDir,
     [string]$B4iSourceDir,
     [string]$OutputDir,
-    [string]$Version = '0.2',
+    [string]$Version = '1.0',
     [string]$LibraryName = 'B4XFlexibleDialog',
     [string]$B4XLibsDir = 'C:\B4X\Additional\B4X',
     [switch]$SkipInstall

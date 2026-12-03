@@ -119,4 +119,11 @@ Status reflects the current B4J Milestone 1 implementation and the interactive c
 - [x] Fix the B4A `Show` overlay geometry and z-order (host the overlay via `SetDialogHost`, size cards from the owner/host, raise overlay elevation) after device testing showed the card behind the ActionBar and under elevated page buttons.
 - [x] Finalize public APIs and callback contracts against each target compiler; the facade, `PrefsDialog`, and `PrefsPage` compile on B4JBuilder 10.70 and B4ABuilder 14.20, and the API is documented in the README.
 - [x] Package a distributable `.b4xlib` and verify integration from a fresh project.
-- [x] Complete automated/repeatable tests, platform examples, and release documentation: the shared `PrefsSelfTest` now runs on B4J (29/29) via `tools/run-b4j-tests.ps1`; B4J and B4A examples ship and are exercised on B4J and the Android emulator (B4i not planned); the changelog is cut at 0.2.0 with build/test docs in the README.
+- [x] Complete automated/repeatable tests, platform examples, and release documentation: the shared `PrefsSelfTest` now runs on B4J (88 checks + 37/37 self-test) via `tools/run-b4j-tests.ps1`; B4J and B4A examples ship and are exercised on B4J and the Android emulator (B4i not planned); the changelog is cut at 1.0.0 with build/test docs in the README.
+
+## 1.0 — Stable release — COMPLETE
+
+- [x] Freeze the public facade and theme API for 1.x on B4J and B4A; B4i remains out of scope with compile-only stubs.
+- [x] Add configurable focus rings, modal border/rounding, and header close glyph/font/ring options.
+- [x] Apply the release theming to the B4J example and the B4J library harness, including light/dark theme toggles.
+- [x] Rebuild and test B4J and B4A, package the 1.0 `.b4xlib`, and document the release in the README and changelog.

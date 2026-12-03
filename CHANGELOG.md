@@ -1,11 +1,26 @@
 # Changelog
 
-## 0.9.0 - classic switch\n\n- B4J `switch` preferences use a small custom classic switch (rounded accent track, white thumb, title label) instead of a ToggleButton, so there is no pressed-state corner flash.\n\n\n## 0.8.0 - switches and searchable choices
+## 1.0.0 - stable release
+
+- First stable release for B4J and B4A; the public facade and theme API are frozen for 1.x. B4i remains out of scope with compile-only stubs.
+- Added `PrefsTheme.FocusEnabled` and `PrefsTheme.FocusRingVisible`, both `True` by default. `FocusEnabled = False` removes keyboard focusability from the B4J dialog/page controls; `FocusRingVisible = False` suppresses the accent focus border and faint halo while focus still works. B4A keeps native Android focus behaviour.
+- Added `PrefsTheme.SwitchFocusRingVisible` (`True` by default). Set it to `False` to hide the focus ring on `switch` preferences only while inputs, choices, checkboxes and buttons keep theirs.
+- Added `PrefsTheme.DialogBorderVisible`, `DialogBorderWidth`, and `DialogBorderColor` for an optional outer modal border on B4J and B4A (hidden by default).
+- Added `PrefsTheme.DialogCornerRadius` for rounded modal corners on B4J (transparent stage + clipped content) and B4A (rounded card); `0` keeps square corners.
+- Added `PrefsTheme.HeaderCloseFocusRingVisible`, `HeaderCloseText`, `HeaderCloseFontFamily`, and `HeaderCloseFontSize` so the B4J header X can use Material Icons/FontAwesome glyphs and optionally show a focus ring. The ring uses the header text color so it contrasts with the accent header. The button is sized from the font and uses zero padding, so icon glyphs are not collapsed to an ellipsis.
+- The B4J B4XPages demo and the B4J library harness enable the dialog border, rounded corners, and Material Icons close button with the focus ring.
+
+## 0.9.0 - classic switch
+
+- B4J `switch` preferences use a small custom classic switch (rounded accent track, white thumb, title label) instead of a ToggleButton, so there is no pressed-state corner flash.
+
+## 0.8.0 - switches and searchable choices
 
 - B4J `switch` preferences now render as a custom rounded **ON/OFF button** (accent when on, theme background when off) instead of a ToggleButton pill, avoiding the pressed-state corner flash; `checkbox` preferences keep the checkbox.
 - **All** choice lists are editable and filter while typing (no 8-option threshold); Save resolves the typed display text back to the option value (and reports the normal choice-validation error if nothing matches).
 - The B4J dialog is undecorated and draws its own header (title + X close, draggable); Cancel/Esc still close. The header has an input-background fill and a 1px divider so it is visible.
 - Typed choice text filters on key release and resolves to a unique contains match on Save (autocomplete), not only an exact display match.
+
 ## 0.7.0 - checkbox focus padding
 
 - Checkbox/switch focus rings use `-fx-border-insets: -4 -4 -4 -12` and a 6px radius: the accent border sits 12px to the left of the box, so it no longer hugs the checkbox and label. Other controls keep the 2px border at their bounds.

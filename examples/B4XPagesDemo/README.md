@@ -46,6 +46,7 @@ the shared page still compiles on B4i if someone picks it up later
 ## What to look for
 
 - B4J: the page shows the settings form inline on the right; the dialog button opens the modal form.
+- B4J: the demo theme enables a 2px accent dialog border, rounded corners, and a Material Icons close glyph with the focus ring on the header X.
 - B4A: the page hosts the same form inline; the dialog button opens it in a modal overlay. Both provide their own chrome.
 - Both presentations share committed values: Save in one and the other reflects it.
 - Edit values and Save; close and relaunch: values are restored from the local store file.

@@ -2,6 +2,8 @@
 
 B4XFlexibleDialog turns a JSON definition into a settings form. The same definition and committed values drive a modal dialog and an embeddable page, and the form renders on B4J and B4A from shared source. It supports `text`, `multiline`, `password`, `number`, `switch`, `checkbox`, `choice`, `multichoice`, `date`, `time`, `datetime`, `slider`, `file`, `directory`, `label`, `action`, and `custom`. Definitions and values stay independent of the UI controls. B4i is not planned for the near term; its facade/page branches and directory picker ship as compile-only stubs so the shared source still builds.
 
+**Current release: 1.0.0** (B4J and B4A).
+
 ## Quick start
 
 Everything below works the same on B4J and B4A; only the owner object and the build step differ. See [`examples/B4XPagesDemo`](examples/B4XPagesDemo) for a complete, runnable host.
@@ -9,7 +11,7 @@ Everything below works the same on B4J and B4A; only the owner object and the bu
 1. **Get the library.** Build the distributable and install it into your IDE's additional libraries folder (`C:\B4X\Additional\B4X` by default):
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-b4xlib.ps1 -Version 0.2
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-b4xlib.ps1 -Version 1.0
    ```
 
    This writes `dist/B4XFlexibleDialog.b4xlib` and copies it into the additional libraries folder. Add `B4XFlexibleDialog` to your project's library references.
@@ -96,10 +98,10 @@ The modal dialog is capped at 600 DIP and scrolls its preference body when neede
 `dist/B4XFlexibleDialog.b4xlib` is a distributable B4J library built by `tools/package-b4xlib.ps1`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-b4xlib.ps1 -Version 0.2
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-b4xlib.ps1 -Version 1.0
 ```
 
-`Version` must be a valid decimal (for example `0.2`, not `0.2.0`). After writing `dist/`, the script copies the archive into the B4X IDE additional libraries folder (`C:\B4X\Additional\B4X` by default; override with `-B4XLibsDir`) so the installed copy the examples link against stays in sync. If that folder is missing the install is skipped with a warning; pass `-SkipInstall` to build `dist/` only.
+`Version` must be a valid decimal (for example `1.0`, not `1.0.0`). After writing `dist/`, the script copies the archive into the B4X IDE additional libraries folder (`C:\B4X\Additional\B4X` by default; override with `-B4XLibsDir`) so the installed copy the examples link against stays in sync. If that folder is missing the install is skipped with a warning; pass `-SkipInstall` to build `dist/` only.
 
 The archive contains the platform-independent modules at the root (`PrefsModel`, `PrefsController`, `PrefsLocalization`, `PrefsTheme`, `PrefsStore`, `PrefsFileResult`, `PrefsSelfTest`, `PrefsDialog`, `PrefsPage`, `PrefsFileProvider`, `B4XFlexibleDialog`), `PrefsDirPicker` staged under both `B4A/` and `B4i/` (one guarded cross-platform source file at the module root), `Files/prefs.css`, and a `manifest.txt` declaring `B4J.DependsOn=Json, jXUI` and `B4A.DependsOn=Phone, XUI, JavaObject`. The dialog, page, file provider, and facade now ship as shared modules and branch per platform with `#If`; they avoid JavaFX types in their shared paths, and the public view API is `B4XView`-based (`Show`, `CreatePage(Container As B4XView)`) so the same source compiles on B4J and B4A alike.
 
@@ -218,6 +220,17 @@ Prefs.SetLanguage("en")
 Dim Lang As String = Prefs.GetLanguage
 Prefs.SetTheme(Prefs.CreateLightTheme) ' Or CreateDarkTheme
 Dim Theme As PrefsTheme = Prefs.GetTheme ' Active theme object (same instance the dialog mutates)
+Theme.FocusEnabled = True ' False disables keyboard focus on B4J controls
+Theme.FocusRingVisible = True ' False suppresses the focus border/halo (focus still works)
+Theme.SwitchFocusRingVisible = True ' False hides the ring for switches only
+Theme.DialogBorderVisible = True ' Outer modal border (B4J root and B4A card)
+Theme.DialogBorderWidth = 1
+Theme.DialogBorderColor = xui.Color_Gray
+Theme.DialogCornerRadius = 12 ' Rounded modal corners (0 = square)
+Theme.HeaderCloseFocusRingVisible = True ' Focus ring on the B4J header X button
+Theme.HeaderCloseText = Chr(0xE5CD) ' Material Icons "close" glyph
+Theme.HeaderCloseFontFamily = "Material Icons" ' Or "Font Awesome 6 Free"
+Theme.HeaderCloseFontSize = 18
 Dim Dark As Boolean = Prefs.IsDarkTheme
 If Prefs.LoadDefinition(DefinitionJson) = False Then Log(Prefs.LastError)
 
@@ -307,6 +320,10 @@ Callbacks use B4J `CallSub` / `CallSub2`; the before-save callback must return B
 
 `SetLanguage` resolves keys against the selected dictionary; an unknown key falls back to the key itself. The dialog's Language button toggles English/Malay and refreshes visible labels, including choice titles, without touching values. `SetTheme` accepts a theme from `CreateLightTheme` or `CreateDarkTheme`; the demo also toggles theme while the dialog is closed. The dialog's Theme button changes its live background/text/button colors. Colors are 32-bit ARGB integers. Refreshes do not raise preference value-change callbacks (there is no change event in this milestone).
 
+`PrefsTheme` also carries three focus flags, all `True` by default: `FocusEnabled` controls whether controls accept keyboard focus (Tab navigation), `FocusRingVisible` controls the accent focus border and faint halo while focus still works, and `SwitchFocusRingVisible` hides the ring for `switch` preferences only (other controls keep theirs). Set them on the theme object before `Show`/`CreatePage`; on a mounted page, `SetTheme` re-applies the styles and focus policy. The flags apply to the B4J renderers; B4A keeps native Android focus behaviour.
+
+The modal frame and header close button are themeable too. `DialogBorderVisible`, `DialogBorderWidth`, and `DialogBorderColor` draw an outer border around the modal dialog (the B4J root and the B4A card); the default is hidden. `DialogCornerRadius` rounds the modal corners (B4J switches the window to a transparent stage and clips the content; B4A rounds the card); the default is `0` (square). `HeaderCloseText`, `HeaderCloseFontFamily`, and `HeaderCloseFontSize` set the B4J header X glyph and font — for example set the text to `Chr(0xE5CD)` with `"Material Icons"`, or the FontAwesome close glyph with `"Font Awesome 6 Free"`. The host must make that font available to JavaFX (install it or load it before showing the dialog). `HeaderCloseFocusRingVisible` controls whether the X button draws the focus ring; the ring uses the header text color so it stays visible against the accent-colored header. It defaults to `False`.
+
 ## Building and testing
 
 Build the library on each target compiler:
@@ -336,7 +353,7 @@ The B4A validation project at `B4XFlexibleDialog/B4A` runs `PrefsSelfTest` at st
 Package the distributable:
 
 ```powershell
-powershell -File tools\package-b4xlib.ps1 -Version 0.2
+powershell -File tools\package-b4xlib.ps1 -Version 1.0
 ```
 
 This also installs the archive into `C:\B4X\Additional\B4X` (use `-SkipInstall` for `dist/` only), which is what the B4A example needs since it links the library as an installed `.b4xlib` rather than by source.
