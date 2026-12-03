@@ -179,7 +179,7 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, ContentWidth + 40, HeaderH)
-	HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, 0, xui.Color_Transparent, 0)
+	HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, Theme.DialogBorderWidth, Theme.DialogBorderColor, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
 	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.HeaderTextColor)
@@ -1325,7 +1325,7 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, 0, xui.Color_Transparent, 0)
+		HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, Theme.DialogBorderWidth, Theme.DialogBorderColor, 0)
 		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.HeaderTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 		HeaderClose.Text = Theme.HeaderCloseText
