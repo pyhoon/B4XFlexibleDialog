@@ -324,7 +324,7 @@ Private Sub AddPreference (Pref As Map)
 		ActionButton.Initialize("prefsAction")
 		ActionButton.Tag = Id
 		ActionButton.Text = Localization.Text(Pref.Get("titleKey"))
-		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
+		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 		ContentPane.AddView(ActionButton, InputLeft, RowTop, 260, 34)
 		ActionButtons.Put(Id, ActionButton)
 	Else If TypeName = "switch" Or TypeName = "checkbox" Then
@@ -332,7 +332,7 @@ Private Sub AddPreference (Pref As Map)
 		Check.Initialize("dlg")
 		Check.Text = Localization.Text(Pref.Get("titleKey"))
 		Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & ";"
+		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 		Check.Checked = Controller.GetValue(Id)
 		ContentPane.AddView(Check, 34, RowTop, ContentWidth - 80, 34)
 		Controls.Put(Id, Check)
@@ -1165,7 +1165,7 @@ Private Sub Theme_Click
 		Else If Node Is CheckBox Then
 			Dim Check As CheckBox = Node
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & ";"
+			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 		End If
 	Next
 	For Each Id As String In SectionLabels.Keys
@@ -1203,7 +1203,7 @@ Private Sub Theme_Click
 	Next
 	For Each Id As String In ActionButtons.Keys
 		Dim ActionButton As Button = ActionButtons.Get(Id)
-		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
+		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 	Next
 	RefreshFileButtons
 	RefreshButtons
@@ -1247,11 +1247,11 @@ Private Sub RefreshButtons
 End Sub
 
 Private Sub InputCss As String
-	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: transparent; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
+	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
 End Sub
 
 Private Sub SecondaryButtonCss As String
-	Return "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4;"
+	Return "-fx-background-color: " & ColorCss(Theme.SecondaryButtonBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.SecondaryButtonTextColor) & "; -fx-background-radius: 4; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 End Sub
 
 Private Sub ColorCss(Color As Int) As String
@@ -1261,6 +1261,12 @@ Private Sub ColorCss(Color As Int) As String
 	Return "rgb(" & R & "," & G & "," & B & ")"
 End Sub
 
+Private Sub FaintCss(Color As Int) As String
+	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
+	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
+	Dim B As Int = Bit.And(Color, 255)
+	Return "rgba(" & R & "," & G & "," & B & ",0.45)"
+End Sub
 Private Sub IsoToTicks(Value As String) As Long
 	If Value = "" Then Return 0
 	Dim PreviousFormat As String = DateTime.DateFormat

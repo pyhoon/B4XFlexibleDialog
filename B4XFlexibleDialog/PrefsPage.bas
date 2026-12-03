@@ -958,7 +958,7 @@ Public Sub RefreshTheme
 	Next
 	For Each Id As String In ActionButtons.Keys
 		Dim ActionButton As Button = ActionButtons.Get(Id)
-		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
+		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & ColorCss(Theme.AccentColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.AccentColor) & ";"
 	Next
 	ApplyButtonStyles
 	#Else If B4A
@@ -1280,6 +1280,12 @@ Public Sub Dispose
 End Sub
 
 #If B4J
+Private Sub FaintCss(Color As Int) As String
+	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
+	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
+	Dim B As Int = Bit.And(Color, 255)
+	Return "rgba(" & R & "," & G & "," & B & ",0.45)"
+End Sub
 Private Sub IsoToTicks(Value As String) As Long
 	If Value = "" Then Return 0
 	Dim PreviousFormat As String = DateTime.DateFormat

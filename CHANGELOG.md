@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.2.0 — cross-platform port
+## 0.3.0 - focus visibility
+
+- Inputs, choices, date fields, checkboxes/check buttons and action/secondary buttons now draw the JavaFX **faint focus halo** (`rgba(accent, 0.45)`) instead of suppressing it (`transparent`). Tab focus is clearly visible on both light and dark themes.
+- Applies to both the modal `PrefsDialog` and the embedded `PrefsPage`.
+
+## 0.2.0 - cross-platform port
 
 - Made the facade `B4XFlexibleDialog` cross-platform: `Show` drives `PrefsDialog` on B4J (blocking) and B4A (async overlay) and fires exactly one `_DialogClosed`; `CreatePage`/`RefreshPage`/`DisposePage` work on B4J+B4A; added `SetDirectoryValue` for host-driven directory picks.
 - Rewrote `PrefsDialog` with B4J/B4A/B4i branches so the modal dialog runs on B4A (previously B4J-only); first pass at the shared `MultiValues` state, per-slider min/max, and `B4XView`-based overlay teardown.
