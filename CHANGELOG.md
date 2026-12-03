@@ -12,7 +12,7 @@
 
 - The modal dialog installs a `KEY_PRESSED` filter on its root: **Esc** closes it exactly like the Cancel button (`Saved = False`, draft discarded). Works while focus is inside any control.
 
-## 0.4.0 - focus visibility
+## 0.4.0 - focus accent border
 
 - Focused inputs/choices/checkboxes/buttons keep the faint focus halo from 0.3.0 and also get a **2px accent border** through a focus listener, because inline styles override JavaFX pseudo-class focus rules.
 - B4J manifest now declares the `JavaObject` dependency used by the focus listener.
