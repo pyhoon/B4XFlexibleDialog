@@ -37,6 +37,9 @@ Sub Class_Globals
 	Public HeaderCloseText As String
 	Public HeaderCloseFontFamily As String
 	Public HeaderCloseFontSize As Int
+	' Header bar colours (default = secondary button colours).
+	Public HeaderBackgroundColor As Int
+	Public HeaderTextColor As Int
 End Sub
 
 Public Sub Initialize(Dark As Boolean)
@@ -55,6 +58,8 @@ Public Sub Initialize(Dark As Boolean)
 	HeaderCloseText = "X"
 	HeaderCloseFontFamily = ""
 	HeaderCloseFontSize = 18
+	HeaderBackgroundColor = SecondaryButtonBackgroundColor
+	HeaderTextColor = SecondaryButtonTextColor
 End Sub
 
 Private Sub ApplyTheme(Dark As Boolean)

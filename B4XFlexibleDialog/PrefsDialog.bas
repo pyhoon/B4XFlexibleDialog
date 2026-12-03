@@ -179,10 +179,10 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, ContentWidth + 40, HeaderH)
-	HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
+	HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, 0, xui.Color_Transparent, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
-	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
+	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.HeaderTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
@@ -1325,8 +1325,8 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
-		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
+		HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, 0, xui.Color_Transparent, 0)
+		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.HeaderTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 		HeaderClose.Text = Theme.HeaderCloseText
 		HeaderClose.Style = HeaderCloseCss
@@ -1519,10 +1519,10 @@ Private Sub SliderCss As String
 End Sub
 
 Private Sub HeaderCloseCss As String
-	Dim Css As String = "-fx-background-color: transparent; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
+	Dim Css As String = "-fx-background-color: transparent; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: " & ColorCss(Theme.HeaderTextColor) & "; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
 	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
 	If Theme.FocusRingVisible And Theme.HeaderCloseFocusRingVisible Then
-		Css = Css & " -fx-focus-color: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.PrimaryButtonTextColor) & ";"
+		Css = Css & " -fx-focus-color: " & ColorCss(Theme.HeaderTextColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.HeaderTextColor) & ";"
 	Else
 		Css = Css & " -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
 	End If
