@@ -179,7 +179,7 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, ContentWidth + 40, HeaderH)
-	HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, Theme.DialogBorderWidth, Theme.DialogBorderColor, 0)
+	ApplyHeaderStyle
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
 	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.HeaderTextColor)
@@ -1325,7 +1325,7 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.SetColorAndBorder(Theme.HeaderBackgroundColor, Theme.DialogBorderWidth, Theme.DialogBorderColor, 0)
+		ApplyHeaderStyle
 		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.HeaderTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 		HeaderClose.Text = Theme.HeaderCloseText
@@ -1518,6 +1518,17 @@ Private Sub SliderCss As String
 	Return "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 End Sub
 
+Private Sub ApplyHeaderStyle
+	If HeaderPanel.IsInitialized = False Then Return
+	Dim R As Int = Theme.DialogCornerRadius
+	Dim Css As String = "-fx-background-color: " & ColorCss(Theme.HeaderBackgroundColor) & "; -fx-background-radius: " & R & " " & R & " 0 0;"
+	If Theme.DialogBorderWidth > 0 Then
+		Dim Bc As String = ColorCss(Theme.DialogBorderColor)
+		Css = Css & " -fx-border-color: " & Bc & " " & Bc & " transparent " & Bc & "; -fx-border-width: " & Theme.DialogBorderWidth & " " & Theme.DialogBorderWidth & " 0 " & Theme.DialogBorderWidth & "; -fx-border-radius: " & R & " " & R & " 0 0;"
+	End If
+	Dim Jo As JavaObject = HeaderPanel
+	Jo.RunMethod("setStyle", Array(Css))
+End Sub
 Private Sub HeaderCloseCss As String
 	Dim Css As String = "-fx-background-color: transparent; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: " & ColorCss(Theme.HeaderTextColor) & "; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
 	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
