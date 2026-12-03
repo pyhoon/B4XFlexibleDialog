@@ -169,10 +169,11 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, -1, HeaderH)
-	HeaderPanel.Color = Theme.SecondaryButtonBackgroundColor
+	HeaderPanel.SetColorAndBorder(Theme.InputBackgroundColor, 1dip, Theme.InputBorderColor, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
 	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
 	HeaderClose.Text = "X"
@@ -380,7 +381,7 @@ Private Sub AddPreference (Pref As Map)
 		Dim Tr As B4XView = xui.CreatePanel("")
 		Host.AddView(Tr, 0, 0, 48, 24)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 2, 2, 20, 20)
+		Host.AddView(Kn, 3, 3, 18, 18)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
@@ -508,6 +509,10 @@ Private Sub AddPreference (Pref As Map)
 			Jo.RunMethod("setUserData", Array(Id))
 			Dim Ed As JavaObject = Jo.RunMethod("getEditor", Null)
 			Ed.RunMethod("setUserData", Array(Id))
+			Dim KeyH As Object = Ed.CreateEvent("javafx.event.EventHandler", "ChoiceKey", Null)
+			Dim KEv As JavaObject
+			KEv.InitializeStatic("javafx.scene.input.KeyEvent")
+			Ed.RunMethod("addEventHandler", Array(KEv.GetField("KEY_RELEASED"), KeyH))
 		End If
 			Choice.SelectedIndex = Selected
 			ContentPane.AddView(Choice, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 34)
@@ -1042,8 +1047,8 @@ Private Sub SetControlValue (Id As String, TypeName As String, Value As Object)
 			Dim MultilineInput As TextArea = Controls.Get(Id)
 			MultilineInput.Text = "" & Value
 		Case "switch", "checkbox"
-			Dim Check As CheckBox = Controls.Get(Id)
-			Check.Checked = Value
+      SetBoolControl(Controls.Get(Id), Value)
+
 		Case "date"
 			Dim DateInput As DatePicker = Controls.Get(Id)
 			DateInput.DateTicks = IsoToTicks(Value)
@@ -1293,8 +1298,9 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.Color = Theme.SecondaryButtonBackgroundColor
+		HeaderPanel.SetColorAndBorder(Theme.InputBackgroundColor, 1dip, Theme.InputBorderColor, 0)
 		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 		HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
 	End If
 	For Each Id As String In TitleLabels.Keys
@@ -1427,12 +1433,12 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Dim Kn As B4XView = SwitchKnobs.Get(Id)
 	If Value Then
 		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 26dip, 2dip, 20dip, 20dip)
+		Kn.SetLayoutAnimated(0, 27dip, 3dip, 18dip, 18dip)
 	Else
 		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 2dip, 2dip, 20dip, 20dip)
+		Kn.SetLayoutAnimated(0, 3dip, 3dip, 18dip, 18dip)
 	End If
-	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 10dip)
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 9dip)
 End Sub
 
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
@@ -1473,13 +1479,9 @@ Private Sub SetChoiceText (C As ComboBox, Text As String)
 	Dim Editor As JavaObject = Jo.RunMethod("getEditor", Null)
 	If Editor.IsInitialized Then Editor.RunMethod("setText", Array(Text))
 End Sub
-Private Sub dlg_TextChanged (Old As String, New As String)
+Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 	If UpdatingChoice Then Return
 	If ChoiceSearch.IsInitialized = False Then Return
-	Dim Ed As JavaObject = Sender
-	Dim Tag As Object = Ed.RunMethod("getUserData", Null)
-	If Tag = Null Then Return
-	Dim Id As String = Tag
 	If ChoiceSearch.ContainsKey(Id) = False Then Return
 	Dim C As ComboBox = Controls.Get(Id)
 	Dim Pref As Map = Model.GetPreference(Id)
@@ -1499,6 +1501,20 @@ Private Sub dlg_TextChanged (Old As String, New As String)
 	Next
 	Ed.RunMethod("setText", Array(Keep))
 	UpdatingChoice = False
+End Sub
+
+Private Sub dlg_TextChanged (Old As String, New As String)
+	Dim Ed As JavaObject = Sender
+	Dim Tag As Object = Ed.RunMethod("getUserData", Null)
+	If Tag = Null Then Return
+	ApplyChoiceFilter(Tag, New, Ed)
+End Sub
+
+Private Sub ChoiceKey_Event (MethodName As String, Args() As Object) As Object
+	Dim Ed As JavaObject = Sender
+	Dim Tag As Object = Ed.RunMethod("getUserData", Null)
+	If Tag <> Null Then ApplyChoiceFilter(Tag, Ed.RunMethod("getText", Null), Ed)
+	Return Null
 End Sub
 Private Sub FormX As Double
 	Dim RP As JavaObject = DialogForm.RootPane
@@ -1697,11 +1713,6 @@ End Sub
 Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
-	If HeaderPanel.IsInitialized Then
-		HeaderPanel.Color = Theme.SecondaryButtonBackgroundColor
-		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-		HeaderClose.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-background-radius: 16;"
-	End IfB4A
 	For Each Id As String In Controls.Keys
 		Dim TypeName As String = ControlTypes.Get(Id)
 		If TypeName = "custom" Then RefreshCustom(Id, ReadCustom(Id))
