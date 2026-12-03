@@ -3,17 +3,24 @@
 ## 0.7.0 - checkbox focus padding
 
 - Checkbox/switch focus rings use `-fx-border-insets: -4 -4 -4 -12` and a 6px radius: the accent border sits 12px to the left of the box, so it no longer hugs the checkbox and label. Other controls keep the 2px border at their bounds.
+
 ## 0.6.0 - theme toggle keeps the accent
 
 - `PrefsTheme.Toggle` (the dialog's Theme button) now preserves the active `AccentColor` and `PrimaryButtonTextColor` across light/dark switches, so host branding (e.g. an orange accent) no longer reverts to the library default blue.
+
 ## 0.5.0 - Esc cancels
 
 - The modal dialog installs a `KEY_PRESSED` filter on its root: **Esc** closes it exactly like the Cancel button (`Saved = False`, draft discarded). Works while focus is inside any control.
+
 ## 0.4.0 - focus visibility
 
-- Inputs, choices, date fields, checkboxes/check buttons and action/secondary buttons now draw the JavaFX **faint focus halo** (`rgba(accent, 0.45)`) instead of suppressing it (`transparent`).
-- Focused inputs/choices/checkboxes/buttons also get a **2px accent border** through a focus listener, because inline styles override JavaFX pseudo-class focus rules.
+- Focused inputs/choices/checkboxes/buttons keep the faint focus halo from 0.3.0 and also get a **2px accent border** through a focus listener, because inline styles override JavaFX pseudo-class focus rules.
 - B4J manifest now declares the `JavaObject` dependency used by the focus listener.
+- Applies to both the modal `PrefsDialog` and the embedded `PrefsPage`.
+
+## 0.3.0 - focus visibility
+
+- Inputs, choices, date fields, checkboxes/check buttons and action/secondary buttons now draw the JavaFX **faint focus halo** (`rgba(accent, 0.45)`) instead of suppressing it (`transparent`). Tab focus is clearly visible on both light and dark themes.
 - Applies to both the modal `PrefsDialog` and the embedded `PrefsPage`.
 
 ## 0.2.0 - cross-platform port
