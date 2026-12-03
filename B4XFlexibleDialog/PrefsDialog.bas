@@ -157,7 +157,8 @@ Private Sub ShowB4J As Boolean
 	DialogForm.Initialize("dlg", ContentWidth + 40, Height)
 	DialogForm.Title = Localization.Text(Model.GetTitleKey)
 	DialogForm.SetOwner(OwnerForm)
-	DialogForm.Resizable = True
+	DialogForm.Resizable = False
+	DialogForm.SetFormStyle("UNDECORATED")
 	DialogForm.Stylesheets.Add(File.GetUri(File.DirAssets, "prefs.css"))
 	DialogForm.RootPane.StyleClasses.Add("prefs-surface")
 	ApplyTheme
@@ -350,17 +351,17 @@ Private Sub AddPreference (Pref As Map)
 		Lbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		ContentPane.AddView(Lbl, 34, RowTop + 4, 220, 28)
 		Dim Host As B4XView = xui.CreatePanel("")
-		ContentPane.AddView(Host, 260, RowTop, 55, 34)
+		ContentPane.AddView(Host, 260, RowTop, 51, 34)
 		Dim Tr As B4XView = xui.CreatePanel("")
-		Host.AddView(Tr, 0, 4, 51, 26)
+		Host.AddView(Tr, 0, 5, 48, 24)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 3, 7, 20, 20)
+		Host.AddView(Kn, 2, 7, 20, 20)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
 		Overlay.Text = ""
 		Overlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
-		Host.AddView(Overlay, 0, 0, 55, 34)
+		Host.AddView(Overlay, 0, 0, 51, 34)
 		Controls.Put(Id, Overlay)
 		TitleLabels.Put(Id, Lbl)
 		SwitchTracks.Put(Id, Tr)
@@ -474,7 +475,7 @@ Private Sub AddPreference (Pref As Map)
 				Choice.Items.Add(Localization.Text(Item.Get("titleKey")))
 				If Item.Get("value") = Controller.GetValue(Id) Then Selected = I
 			Next
-		If ChoiceItems.Size > 8 Then
+		If ChoiceItems.Size > 0 Then
 			If ChoiceSearch.IsInitialized = False Then ChoiceSearch.Initialize
 			ChoiceSearch.Put(Id, True)
 			Dim Jo As JavaObject = Choice
@@ -1378,11 +1379,11 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Dim Tr As B4XView = SwitchTracks.Get(Id)
 	Dim Kn As B4XView = SwitchKnobs.Get(Id)
 	If Value Then
-		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 13dip)
-		Kn.SetLayoutAnimated(0, 28dip, 3dip, 20dip, 20dip)
+		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 12dip)
+		Kn.SetLayoutAnimated(0, 26dip, 2dip, 20dip, 20dip)
 	Else
-		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 13dip)
-		Kn.SetLayoutAnimated(0, 3dip, 3dip, 20dip, 20dip)
+		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 12dip)
+		Kn.SetLayoutAnimated(0, 2dip, 2dip, 20dip, 20dip)
 	End If
 	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 10dip)
 End Sub
