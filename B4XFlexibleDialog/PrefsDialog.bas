@@ -173,16 +173,16 @@ Private Sub ShowB4J As Boolean
 	Dim HeaderH As Int = 44
 	HeaderPanel = xui.CreatePanel("")
 	DialogForm.RootPane.AddNode(HeaderPanel, 0, 0, -1, HeaderH)
-	HeaderPanel.SetColorAndBorder(xui.Color_Transparent, 0, xui.Color_Transparent, 0)
+	HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
 	HeaderTitle.Initialize("")
 	HeaderTitle.Text = Localization.Text(Model.GetTitleKey)
-	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+	HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
 	HeaderClose.Text = "X"
 	HeaderClose.Tag = "headerclose"
-	HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.AccentColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
+	HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
 	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth - 20, 6, 32, 32)
 	Dim HJo As JavaObject = DialogForm.RootPane
 	Dim HPress As Object = HJo.CreateEvent("javafx.event.EventHandler", "HeaderPressed", Null)
@@ -382,17 +382,17 @@ Private Sub AddPreference (Pref As Map)
 		Lbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		ContentPane.AddView(Lbl, 34, RowTop + 4, 220, 28)
 		Dim Host As B4XView = xui.CreatePanel("")
-		ContentPane.AddView(Host, 260, RowTop + 4, 52, 30)
+		ContentPane.AddView(Host, 260, RowTop + 2, 56, 32)
 		Dim Tr As B4XView = xui.CreatePanel("")
-		Host.AddView(Tr, 2, 3, 48, 24)
+		Host.AddView(Tr, 2, 2, 52, 28)
 		Dim Kn As B4XView = xui.CreatePanel("")
-		Host.AddView(Kn, 4, 6, 18, 18)
+		Host.AddView(Kn, 8, 8, 16, 16)
 		Dim Overlay As Button
 		Overlay.Initialize("dlg")
 		Overlay.Tag = "switch|" & Id
 		Overlay.Text = ""
 		Overlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
-		Host.AddView(Overlay, 0, 0, 52, 30)
+		Host.AddView(Overlay, 0, 0, 56, 32)
 		Controls.Put(Id, Overlay)
 		TitleLabels.Put(Id, Lbl)
 		SwitchTracks.Put(Id, Tr)
@@ -1303,10 +1303,10 @@ Private Sub Theme_Click
 	Theme.Toggle
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
-		HeaderPanel.SetColorAndBorder(xui.Color_Transparent, 0, xui.Color_Transparent, 0)
-		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+		HeaderPanel.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 0)
+		HeaderTitle.TextColor = fx.Colors.From32Bit(Theme.PrimaryButtonTextColor)
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
-		HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.AccentColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
+		HeaderClose.Style = "-fx-background-color: transparent; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-font-size: 18; -fx-font-weight: bold;"
 	End If
 	For Each Id As String In TitleLabels.Keys
 		Dim Node As Object = TitleLabels.Get(Id)
@@ -1437,13 +1437,13 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Dim Tr As B4XView = SwitchTracks.Get(Id)
 	Dim Kn As B4XView = SwitchKnobs.Get(Id)
 	If Value Then
-		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 30dip, 6dip, 18dip, 18dip)
+		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 14dip)
+		Kn.SetLayoutAnimated(0, 32dip, 8dip, 16dip, 16dip)
 	Else
-		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 12dip)
-		Kn.SetLayoutAnimated(0, 4dip, 6dip, 18dip, 18dip)
+		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 14dip)
+		Kn.SetLayoutAnimated(0, 8dip, 8dip, 16dip, 16dip)
 	End If
-	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 9dip)
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
 End Sub
 
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
@@ -1502,6 +1502,8 @@ Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 	Next
 	Dim Keep As String = Ed.RunMethod("getText", Null)
 	Dim Caret As Int = Ed.RunMethod("getCaretPosition", Null)
+	Dim Cjo2 As JavaObject = C
+	Cjo2.RunMethod("hide", Null)
 	UpdatingChoice = True
 	C.Items.Clear
 	Dim Low As String = New.ToLowerCase
@@ -1509,6 +1511,7 @@ Private Sub ApplyChoiceFilter (Id As String, New As String, Ed As JavaObject)
 		Dim T As String = Localization.Text(It.Get("titleKey"))
 		If Exact Or New = "" Or T.ToLowerCase.Contains(Low) Then C.Items.Add(T)
 	Next
+	C.SelectedIndex = -1
 	UpdatingChoice = False
 	If Ed.RunMethod("getText", Null) <> Keep Then
 		Ed.RunMethod("setText", Array(Keep))
