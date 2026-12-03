@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.6.0 - theme toggle keeps the accent
+
+- `PrefsTheme.Toggle` (the dialog's Theme button) now preserves the active `AccentColor` and `PrimaryButtonTextColor` across light/dark switches, so host branding (e.g. an orange accent) no longer reverts to the library default blue.
 ## 0.5.0 - Esc cancels
 
 - The modal dialog installs a `KEY_PRESSED` filter on its root: **Esc** closes it exactly like the Cancel button (`Saved = False`, draft discarded). Works while focus is inside any control.

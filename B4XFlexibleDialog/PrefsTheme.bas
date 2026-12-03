@@ -58,9 +58,15 @@ Public Sub IsDark As Boolean
 End Sub
 
 Public Sub Toggle
+	' 2026-12-03: keep the host's brand accent (and its button text colour) when
+	' switching light/dark, instead of resetting to the library defaults.
+	Dim KeepAccent As Int = AccentColor
+	Dim KeepPrimaryText As Int = PrimaryButtonTextColor
 	If IsDark Then
 		ApplyTheme(False)
 	Else
 		ApplyTheme(True)
 	End If
+	AccentColor = KeepAccent
+	PrimaryButtonTextColor = KeepPrimaryText
 End Sub
