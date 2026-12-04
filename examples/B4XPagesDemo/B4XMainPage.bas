@@ -141,6 +141,7 @@ Private Sub ApplyDemoTheme (T As PrefsTheme)
 	T.FocusRingVisible = True
 	' The classic switch has its own visual state; keep its focus ring off.
 	T.SwitchFocusRingVisible = False
+	T.CheckboxFocusRingVisible = False
 	'T.HeaderCloseFocusRingVisible = True
 	T.HeaderCloseText = Chr(0xE5CD)
 	T.HeaderCloseFontFamily = "Material Icons"
