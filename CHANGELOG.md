@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.0 - page switches, date picker and header polish
+
+- `PrefsPage` (B4J) now renders `switch` preferences with the same classic track/thumb control as the dialog; `checkbox` stays a checkbox. Removed the unused `SwitchCheckCss`.
+- DatePicker: 1 px rounded border, transparent editor/arrow borders, themed calendar button and month/year navigation arrows in light and dark mode.
+- ComboBox arrow buttons follow the input palette in light/dark mode (normal and searchable lists).
+- Header X stays transparent in normal/focused/pressed states and across theme switches; hover still shows the red state.
+- `CheckboxFocusRingVisible` independently controls checkbox focus rings (default True).
+
 ## 1.1.0 - header, focus, switch, search polish
 
 - `PrefsTheme`: added `HeaderBackgroundColor` / `HeaderTextColor` (default secondary button colours) and filled out `DialogBorder*`, focus flags and `HeaderClose*` fields.
