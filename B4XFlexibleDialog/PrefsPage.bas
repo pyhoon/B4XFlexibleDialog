@@ -311,7 +311,7 @@ Private Sub AddPreference(Pref As Map)
 		SLbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
 		Content.AddNode(SLbl, 34, RowTop + 4, 220, 30)
 		Dim SHost As B4XView = xui.CreatePanel("")
-		Content.AddNode(SHost, 260, RowTop + 2, 56, 32)
+		Content.AddNode(SHost, 236, RowTop + 2, 56, 32)
 		Dim STr As B4XView = xui.CreatePanel("")
 		SHost.AddView(STr, 6, 5, 44, 22)
 		Dim SKn As B4XView = xui.CreatePanel("")
@@ -1355,11 +1355,6 @@ End Sub
 
 Private Sub CheckCss As String
 	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
-End Sub
-
-Private Sub SwitchCheckCss As String
-	If Theme.SwitchFocusRingVisible Then Return CheckCss
-	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
 End Sub
 
 Private Sub SetSwitchValue (Id As String, Value As Boolean)
