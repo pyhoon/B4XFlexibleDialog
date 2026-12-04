@@ -96,13 +96,18 @@
     -fx-control-inner-background: -prefs-input-bg;
     -fx-background-color: -prefs-input-bg;
     -fx-text-fill: -prefs-input-text;
-    -fx-border-color: -prefs-input-border;
-    -fx-border-width: 1px;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-radius: 4 0 0 4;
 }
 
 .prefs-surface .date-picker > .arrow-button {
-    -fx-background-color: -prefs-input-bg;
-    -fx-border-color: -prefs-input-border;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-insets: 0;
+    -fx-padding: 0 6px 0 6px;
+    -fx-background-radius: 0 4 4 0;
 }
 
 .date-picker-popup {
