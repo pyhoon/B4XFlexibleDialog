@@ -264,7 +264,13 @@ Private Sub ShowB4J As Boolean
 	HeaderClose.Text = Theme.HeaderCloseText
 	HeaderClose.Tag = "headerclose"
 	HeaderClose.Style = HeaderCloseCss
-	Dim CloseSize As Int = Max(32, Theme.HeaderCloseFontSize + 12)
+		Dim CHJo As JavaObject = HeaderClose
+	Dim HIn As Object = CHJo.CreateEvent("javafx.event.EventHandler", "HeaderHoverIn", Null)
+	Dim HOut As Object = CHJo.CreateEvent("javafx.event.EventHandler", "HeaderHoverOut", Null)
+	Dim HMEv As JavaObject
+	HMEv.InitializeStatic("javafx.scene.input.MouseEvent")
+	CHJo.RunMethod("addEventHandler", Array(HMEv.GetField("MOUSE_ENTERED"), HIn))
+	CHJo.RunMethod("addEventHandler", Array(HMEv.GetField("MOUSE_EXITED"), HOut))Dim CloseSize As Int = Max(32, Theme.HeaderCloseFontSize + 12)
 	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth + 40 - CloseSize - 8, 6, CloseSize, CloseSize)
 	AttachFocus(HeaderClose)
 	Dim HJo As JavaObject = DialogForm.RootPane
@@ -1763,7 +1769,7 @@ Private Sub ApplyHeaderStyle
 	Jo.RunMethod("setStyle", Array(Css))
 End Sub
 Private Sub HeaderCloseCss As String
-	Dim Css As String = "-fx-padding: 0; -fx-alignment: center; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
+	Dim Css As String = "-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-alignment: center; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
 	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
 	If Theme.FocusRingVisible And Theme.HeaderCloseFocusRingVisible Then
 		Css = Css & " -fx-focus-color: " & ColorCss(Theme.HeaderTextColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.HeaderTextColor) & ";"
@@ -1906,6 +1912,13 @@ Private Sub HeaderDragged_Event (MethodName As String, Args() As Object)
 	SetFormPos(DragLeft + (Ev.RunMethod("getScreenX", Null) - DragStartX), DragTop + (Ev.RunMethod("getScreenY", Null) - DragStartY))
 End Sub
 
+Private Sub HeaderHoverIn_Event (MethodName As String, Args() As Object)
+	HeaderClose.Style = HeaderCloseCss & " -fx-background-color: #e53935; -fx-text-fill: white;"
+End Sub
+
+Private Sub HeaderHoverOut_Event (MethodName As String, Args() As Object)
+	HeaderClose.Style = HeaderCloseCss
+End Sub
 Private Sub HeaderReleased_Event (MethodName As String, Args() As Object)
 	Dragging = False
 End Sub
