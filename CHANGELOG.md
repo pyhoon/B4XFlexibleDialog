@@ -10,6 +10,7 @@
 - `password` preferences now show an inline eye icon inside the field on B4J and B4A (dialog and page) to toggle reveal; the localized `ui.show_password` / `ui.hide_password` keys are used for the desktop tooltip and fall back to defaults.
 - Added `GetPageItem` / `GetPageTitle` and `GetDialogItem` / `GetDialogTitle` view accessors, plus the optional `<prefix>_DialogReady` event for styling a B4J modal before it appears.
 - Added `PrefsTheme.UiFont` / `UiFontSize` for custom UI fonts (including custom Chinese fonts) and `ButtonBold` for bottom action buttons on B4J and B4A.
+- The B4J header close button shows a red hover background with a white glyph; the configurable focus ring stays visible.
 
 ## 1.0.0 - stable release
 
