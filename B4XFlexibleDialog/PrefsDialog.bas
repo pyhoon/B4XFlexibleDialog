@@ -270,7 +270,8 @@ Private Sub ShowB4J As Boolean
 	Dim HMEv As JavaObject
 	HMEv.InitializeStatic("javafx.scene.input.MouseEvent")
 	CHJo.RunMethod("addEventHandler", Array(HMEv.GetField("MOUSE_ENTERED"), HIn))
-	CHJo.RunMethod("addEventHandler", Array(HMEv.GetField("MOUSE_EXITED"), HOut))Dim CloseSize As Int = Max(32, Theme.HeaderCloseFontSize + 12)
+	CHJo.RunMethod("addEventHandler", Array(HMEv.GetField("MOUSE_EXITED"), HOut))
+	Dim CloseSize As Int = Max(32, Theme.HeaderCloseFontSize + 12)
 	DialogForm.RootPane.AddNode(HeaderClose, ContentWidth + 40 - CloseSize - 8, 6, CloseSize, CloseSize)
 	AttachFocus(HeaderClose)
 	Dim HJo As JavaObject = DialogForm.RootPane
