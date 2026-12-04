@@ -206,3 +206,16 @@
 .date-picker-popup .spinner .button .arrow {
     -fx-background-color: -prefs-checkmark-text;
 }
+
+/* 2026-12-05: keep the header X transparent even while focused/pressed. */
+.prefs-header-close:focused,
+.prefs-header-close:pressed,
+.prefs-header-close:armed {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+}
+
+.prefs-header-close:hover {
+    -fx-background-color: #e53935;
+    -fx-text-fill: white;
+}
