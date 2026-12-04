@@ -18,6 +18,9 @@ Sub Class_Globals
 	Private Container As AnchorPane
 	Private Scroll As ScrollPane
 	Private Content As Pane
+  Private SwitchStates As Map
+  Private SwitchTracks As Map
+  Private SwitchKnobs As Map
 	#Else If B4A
 	Private Container As B4XView
 	Private Scroll As ScrollView
@@ -262,6 +265,9 @@ End Sub
 
 Private Sub InitMaps
 	Controls.Initialize
+	SwitchStates.Initialize
+	SwitchTracks.Initialize
+	SwitchKnobs.Initialize
 	ControlTypes.Initialize
 	TitleLabels.Initialize
 	SectionLabels.Initialize
@@ -298,13 +304,38 @@ Private Sub AddPreference(Pref As Map)
 		ActionButton.Text = Localization.Text(Pref.Get("titleKey"))
 		Content.AddNode(ActionButton, InputLeft, RowTop, 260, 36)
 		ActionButtons.Put(Id, ActionButton)
-	Else If TypeName = "switch" Or TypeName = "checkbox" Then
+	Else If TypeName = "switch" Then
+		Dim SLbl As Label
+		SLbl.Initialize("")
+		SLbl.Text = Localization.Text(Pref.Get("titleKey"))
+		SLbl.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+		Content.AddNode(SLbl, 34, RowTop + 4, 220, 30)
+		Dim SHost As B4XView = xui.CreatePanel("")
+		Content.AddNode(SHost, 260, RowTop + 2, 56, 32)
+		Dim STr As B4XView = xui.CreatePanel("")
+		SHost.AddView(STr, 6, 5, 44, 22)
+		Dim SKn As B4XView = xui.CreatePanel("")
+		SHost.AddView(SKn, 8, 8, 16, 16)
+		Dim SOverlay As Button
+		SOverlay.Initialize("page")
+		SOverlay.Tag = "switch|" & Id
+		SOverlay.Text = ""
+		SOverlay.Style = "-fx-background-color: transparent; -fx-border-color: transparent;"
+		SHost.AddView(SOverlay, 0, 0, 56, 32)
+		Controls.Put(Id, SOverlay)
+		ControlTypes.Put(Id, "switch")
+		TitleLabels.Put(Id, SLbl)
+		SwitchTracks.Put(Id, STr)
+		SwitchKnobs.Put(Id, SKn)
+		SetSwitchValue(Id, Controller.GetValue(Id))
+	Else If TypeName = "checkbox" Then
 		Dim Check As CheckBox
 		Check.Initialize("page")
 		Check.Tag = Id
 		Check.Checked = Controller.GetValue(Id)
 		Content.AddNode(Check, 34, RowTop, ContentWidth - 80, 36)
 		Controls.Put(Id, Check)
+		ControlTypes.Put(Id, "checkbox")
 		TitleLabels.Put(Id, Check)
 	Else
 		Dim Title As Label
@@ -947,8 +978,8 @@ Private Sub UpdateControl(Id As String, Value As Object)
 			Dim SliderValueLabel As Label = SliderLabels.Get(Id)
 			SliderValueLabel.Text = "" & ValueSlider.Value
 		Case "switch", "checkbox"
-			Dim Check As CheckBox = Controls.Get(Id)
-			Check.Checked = Value
+			SetBoolControl(Controls.Get(Id), Value)
+
 		Case "custom"
 			RefreshCustom(Id, Value)
 		Case "choice"
@@ -969,8 +1000,8 @@ Private Sub UpdateControl(Id As String, Value As Object)
 			Dim Input As EditText = Controls.Get(Id)
 			Input.Text = "" & Value
 		Case "switch", "checkbox"
-			Dim Check As CheckBox = Controls.Get(Id)
-			Check.Checked = Value
+			SetBoolControl(Controls.Get(Id), Value)
+
 		Case "choice"
 			Dim Selector As Spinner = Controls.Get(Id)
 			Dim Pref As Map = Model.GetPreference(Id)
@@ -1018,7 +1049,10 @@ Public Sub RefreshLocalization
 		Dim Preferences As List = Section.Get("preferences")
 		For Each Pref As Map In Preferences
 			Dim Id As String = Pref.Get("id")
-			If Pref.Get("type") = "switch" Or Pref.Get("type") = "checkbox" Then
+			If Pref.Get("type") = "switch" Then
+				Dim SL As Label = TitleLabels.Get(Id)
+				SL.Text = Localization.Text(Pref.Get("titleKey"))
+			Else If Pref.Get("type") = "checkbox" Then
 				Dim Check As CheckBox = Controls.Get(Id)
 				Check.Text = Localization.Text(Pref.Get("titleKey"))
 			Else If Pref.Get("type") = "label" Then
@@ -1093,14 +1127,14 @@ Public Sub RefreshTheme
 	#If B4J
 	ApplyTheme
 	For Each Id As String In TitleLabels.Keys
-		If ControlTypes.Get(Id) = "switch" Or ControlTypes.Get(Id) = "checkbox" Then
+		If ControlTypes.Get(Id) = "switch" Then
+			Dim SL As Label = TitleLabels.Get(Id)
+			SL.TextColor = fx.Colors.From32Bit(Theme.TextColor)
+			SetSwitchValue(Id, SwitchStates.GetDefault(Id, False))
+		Else If ControlTypes.Get(Id) = "checkbox" Then
 			Dim Check As CheckBox = Controls.Get(Id)
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-			If ControlTypes.Get(Id) = "switch" Then
-				Check.Style = SwitchCheckCss
-			Else
-				Check.Style = CheckCss
-			End If
+			Check.Style = CheckCss
 		Else
 			Dim Title As Label = TitleLabels.Get(Id)
 			Title.TextColor = fx.Colors.From32Bit(Theme.TextColor)
@@ -1328,6 +1362,53 @@ Private Sub SwitchCheckCss As String
 	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
 End Sub
 
+Private Sub SetSwitchValue (Id As String, Value As Boolean)
+	If SwitchStates.IsInitialized = False Then Return
+	SwitchStates.Put(Id, Value)
+	Dim Tr As B4XView = SwitchTracks.Get(Id)
+	Dim Kn As B4XView = SwitchKnobs.Get(Id)
+	If Value Then
+		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 11dip)
+		Kn.SetLayoutAnimated(0, 30dip, 8dip, 16dip, 16dip)
+	Else
+		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 11dip)
+		Kn.SetLayoutAnimated(0, 10dip, 8dip, 16dip, 16dip)
+	End If
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
+End Sub
+
+Private Sub ReadBoolControl (Ctl As Object) As Boolean
+	#If B4J
+	If Ctl Is Button Then
+		Dim B As Button = Ctl
+		Dim Tg As Object = B.Tag
+		If Tg <> Null Then
+			Dim TS As String = Tg
+			If TS.StartsWith("switch|") Then Return SwitchStates.GetDefault(TS.SubString(7), False)
+		End If
+	End If
+	#End If
+	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked
+	Return False
+End Sub
+
+Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
+	#If B4J
+	If Ctl Is Button Then
+		Dim B As Button = Ctl
+		Dim Tg As Object = B.Tag
+		If Tg <> Null Then
+			Dim TS As String = Tg
+			If TS.StartsWith("switch|") Then
+				SetSwitchValue(TS.SubString(7), Value)
+				Return
+			End If
+		End If
+	End If
+	#End If
+	If Ctl Is CheckBox Then Ctl.As(CheckBox).Checked = Value
+End Sub
+
 Private Sub ColorCss(Color As Int) As String
 	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
 	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
@@ -1431,6 +1512,18 @@ End Sub
 
 #If B4J
 Private Sub page_Click
+	Dim Src As Object = Sender
+	If Src Is Button Then
+		Dim B As Button = Src
+		Dim Tg As Object = B.Tag
+		If Tg <> Null Then
+			Dim TS As String = Tg
+			If TS.StartsWith("switch|") Then
+				Dim SwId As String = TS.SubString(7)
+				SetSwitchValue(SwId, Not(SwitchStates.GetDefault(SwId, False)))
+			End If
+		End If
+	End If
 	' Preference controls use this event name but are read when Save is pressed.
 End Sub
 
@@ -1537,8 +1630,8 @@ Private Sub SaveDraft As Boolean
 				Dim ValueSlider As Slider = Controls.Get(Id)
 				Value = ValueSlider.Value
 			Case "switch", "checkbox"
-				Dim Check As CheckBox = Controls.Get(Id)
-				Value = Check.Checked
+			Value = ReadBoolControl(Controls.Get(Id))
+
 			Case "choice"
 				Dim Choice As ComboBox = Controls.Get(Id)
 				If Choice.SelectedIndex < 0 Then
@@ -1575,8 +1668,8 @@ Private Sub SaveDraft As Boolean
 					Value = Input.Text
 				End If
 			Case "switch", "checkbox"
-				Dim Check As CheckBox = Controls.Get(Id)
-				Value = Check.Checked
+			Value = ReadBoolControl(Controls.Get(Id))
+
 			Case "choice"
 				Dim Selector As Spinner = Controls.Get(Id)
 				If Selector.SelectedIndex < 0 Then
