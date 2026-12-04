@@ -7,6 +7,7 @@
 - Custom classic switch (track + thumb) with configurable focus ring; no ToggleButton pressed-state flash.
 - All choice lists are editable and filter on key release; navigation keys (arrows/Enter/Tab/Esc) bypass filtering; Save resolves exact or unique-contains values.
 - Required preferences append a ` *` marker to their title.
+- Added `CheckboxFocusRingVisible` (default True), mirroring `SwitchFocusRingVisible`, so checkbox focus rings can be disabled independently.
 - `password` preferences now show an inline eye icon inside the field on B4J and B4A (dialog and page) to toggle reveal; the localized `ui.show_password` / `ui.hide_password` keys are used for the desktop tooltip and fall back to defaults.
 - Added `GetPageItem` / `GetPageTitle` and `GetDialogItem` / `GetDialogTitle` view accessors, plus the optional `<prefix>_DialogReady` event for styling a B4J modal before it appears.
 - Added `PrefsTheme.UiFont` / `UiFontSize` for custom UI fonts (including custom Chinese fonts) and `ButtonBold` for bottom action buttons on B4J and B4A.

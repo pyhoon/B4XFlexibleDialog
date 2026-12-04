@@ -26,6 +26,8 @@ Sub Class_Globals
 	Public FocusEnabled As Boolean
 	Public FocusRingVisible As Boolean
 	Public SwitchFocusRingVisible As Boolean
+	' CheckboxFocusRingVisible - draw the focus ring for checkbox preferences only.
+	Public CheckboxFocusRingVisible As Boolean
 	' Modal dialog frame and header close button.
 	'   DialogBorder*           - outer border of the modal dialog (B4J root and B4A card).
 	'   HeaderClose*            - the X button's glyph, font, and focus ring (B4J header).
@@ -60,6 +62,7 @@ Public Sub Initialize(Dark As Boolean)
 	FocusEnabled = True
 	FocusRingVisible = True
 	SwitchFocusRingVisible = True
+	CheckboxFocusRingVisible = True
 	DialogBorderVisible = False
 	DialogBorderWidth = 1
 	DialogBorderColor = InputBorderColor

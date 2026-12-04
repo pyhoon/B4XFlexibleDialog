@@ -435,6 +435,7 @@ B4i is not planned for the near term: its facade/page branches and directory pic
 | `FocusEnabled` | Controls can receive Tab focus. |
 | `FocusRingVisible` | Draw the accent focus border/halo. |
 | `SwitchFocusRingVisible` | Same, for switch preferences only. |
+| `CheckboxFocusRingVisible` | Same, for checkbox preferences only. |
 | `HeaderCloseFocusRingVisible` | Focus ring on the header X. |
 | `HeaderCloseText` / `HeaderCloseFontFamily` / `HeaderCloseFontSize` | Header close glyph and font. |
 | `UiFont` / `UiFontSize` | Optional shared font and size for built-in labels, inputs, and buttons; use JavaFX `Font` on B4J and Android `Typeface` on B4A. |

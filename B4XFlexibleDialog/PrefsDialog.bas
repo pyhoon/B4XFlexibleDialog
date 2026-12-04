@@ -500,7 +500,7 @@ Private Sub AddPreference (Pref As Map)
 		Check.Initialize("dlg")
 		Check.Text = Localization.Text(Pref.Get("titleKey"))
 		Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+		Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & CheckboxFocusColorCss & "; -fx-faint-focus-color: " & CheckboxFaintFocusCss & ";"
 		Check.Checked = Controller.GetValue(Id)
 		ContentPane.AddView(Check, 34, RowTop, ContentWidth - 80, 34)
 		Controls.Put(Id, Check)
@@ -1566,7 +1566,7 @@ Private Sub Theme_Click
 		Else If Node Is CheckBox Then
 			Dim Check As CheckBox = Node
 			Check.TextColor = fx.Colors.From32Bit(Theme.TextColor)
-			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+			Check.Style = "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & CheckboxFocusColorCss & "; -fx-faint-focus-color: " & CheckboxFaintFocusCss & ";"
 		End If
 	Next
 	For Each Id As String In SwitchStates.Keys
@@ -1744,6 +1744,15 @@ Private Sub ApplyFocusability (V As B4XView)
 	#End If
 End Sub
 
+Private Sub CheckboxFocusColorCss As String
+	If Theme.FocusRingVisible And Theme.CheckboxFocusRingVisible Then Return ColorCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
+
+Private Sub CheckboxFaintFocusCss As String
+	If Theme.FocusRingVisible And Theme.CheckboxFocusRingVisible Then Return FaintCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
 Private Sub FocusColorCss As String
 	If Theme.FocusRingVisible Then Return ColorCss(Theme.AccentColor)
 	Return "transparent"
@@ -1876,6 +1885,7 @@ Private Sub ChoiceKey_Event (MethodName As String, Args() As Object) As Object
 	ApplyChoiceFilter(Tag, Ed.RunMethod("getText", Null), Ed)
 	Return Null
 End Sub
+
 Private Sub FormX As Double
 	Dim RP As JavaObject = DialogForm.RootPane
 	Dim SceneObj As JavaObject = RP.RunMethod("getScene", Null)
@@ -1897,6 +1907,7 @@ Private Sub SetFormPos (X As Double, Y As Double)
 	Stage.RunMethod("setX", Array(X))
 	Stage.RunMethod("setY", Array(Y))
 End Sub
+
 Private Sub HeaderPressed_Event (MethodName As String, Args() As Object)
 	Dim Ev As JavaObject = Args(0)
 	If Ev.RunMethod("getY", Null) > HeaderHeight Then Return
@@ -1920,9 +1931,11 @@ End Sub
 Private Sub HeaderHoverOut_Event (MethodName As String, Args() As Object)
 	HeaderClose.Style = HeaderCloseCss
 End Sub
+
 Private Sub HeaderReleased_Event (MethodName As String, Args() As Object)
 	Dragging = False
 End Sub
+
 Private Sub AttachEscHandler
 	#If B4J
 	Try
