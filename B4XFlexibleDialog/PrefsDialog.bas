@@ -1753,6 +1753,7 @@ Private Sub CheckboxFaintFocusCss As String
 	If Theme.FocusRingVisible And Theme.CheckboxFocusRingVisible Then Return FaintCss(Theme.AccentColor)
 	Return "transparent"
 End Sub
+
 Private Sub FocusColorCss As String
 	If Theme.FocusRingVisible Then Return ColorCss(Theme.AccentColor)
 	Return "transparent"
@@ -1778,6 +1779,7 @@ Private Sub ApplyHeaderStyle
 	Dim Jo As JavaObject = HeaderPanel
 	Jo.RunMethod("setStyle", Array(Css))
 End Sub
+
 Private Sub HeaderCloseCss As String
 	Dim Css As String = "-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-alignment: center; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
 	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
@@ -2103,6 +2105,7 @@ Private Sub FaintCss(Color As Int) As String
 	Dim B As Int = Bit.And(Color, 255)
 	Return "rgba(" & R & "," & G & "," & B & ",0.45)"
 End Sub
+
 Private Sub IsoToTicks(Value As String) As Long
 	If Value = "" Then Return 0
 	Dim PreviousFormat As String = DateTime.DateFormat
