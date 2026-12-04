@@ -27,8 +27,8 @@ Sub Class_Globals
 	#If B4J
 	Private PageStylesheetAdded As Boolean
 	#End If
-	#If B4A
 	Private ActiveDialog As PrefsDialog
+	#If B4A
 	Private DialogHost As B4XView
 	#End If
 	Private FileProvider As PrefsFileProvider
@@ -219,6 +219,32 @@ Public Sub GetValues As Map
 	Return Controller.GetValues
 End Sub
 
+' Returns the primary view for a preference in the mounted page, or Null.
+' Call after CreatePage. The object type follows the platform renderer.
+Public Sub GetPageItem (Id As String) As Object
+	If PageActive Then Return ActivePage.GetItem(Id)
+	Return Null
+End Sub
+
+' Returns the title view for a preference in the mounted page, or Null.
+Public Sub GetPageTitle (Id As String) As Object
+	If PageActive Then Return ActivePage.GetTitle(Id)
+	Return Null
+End Sub
+
+' Returns the primary view for a preference in the open dialog, or Null.
+' On B4J use this from <prefix>_DialogReady; on B4A it also works after Show returns.
+Public Sub GetDialogItem (Id As String) As Object
+	If ActiveDialog <> Null Then Return ActiveDialog.GetItem(Id)
+	Return Null
+End Sub
+
+' Returns the title view for a preference in the open dialog, or Null.
+Public Sub GetDialogTitle (Id As String) As Object
+	If ActiveDialog <> Null Then Return ActiveDialog.GetTitle(Id)
+	Return Null
+End Sub
+
 Public Sub ResetToDefaults
 	If CheckReady = False Then Return
 	Controller.ResetToDefaults
@@ -243,17 +269,19 @@ Public Sub Show
 	If PageActive Then ActivePage.RefreshValues
 	Dim Dialog As PrefsDialog
 	Dialog.Initialize(OwnerForm, Controller, Model, Localization, CurrentTheme, FileProvider, CustomRenderers, Callback, EventPrefix)
+	ActiveDialog = Dialog
 	#If B4A
 	Dialog.SetOverlayHost(DialogHost)
 	#End If
 	#If B4J
 	Dim WasSaved As Boolean = Dialog.Show
+	ActiveDialog = Null
 	CallSub2(Callback, EventPrefix & "_DialogClosed", WasSaved)
 	#Else If B4A
-	ActiveDialog = Dialog
 	Dialog.Show
 	#Else
 	Dialog.Show
+	ActiveDialog = Null
 	CallSub2(Callback, EventPrefix & "_DialogClosed", False)
 	#End If
 End Sub
@@ -267,9 +295,7 @@ Public Sub CreatePage (Container As B4XView)
 		Return
 	End If
 	If PageActive Then DisposePage
-	#If B4A
 	ActiveDialog = Null
-	#End If
 	#If B4J
 	If PageStylesheetAdded = False Then
 		Dim CssUri As String = File.GetUri(File.DirAssets, "prefs.css")

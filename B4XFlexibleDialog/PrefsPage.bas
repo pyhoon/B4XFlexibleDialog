@@ -14,6 +14,7 @@ Version=10.7
 Sub Class_Globals
 	#If B4J
 	Private fx As JFX
+	Private xui As XUI
 	Private Container As AnchorPane
 	Private Scroll As ScrollPane
 	Private Content As Pane
@@ -25,8 +26,8 @@ Sub Class_Globals
 	Private Controller As PrefsController
 	Private Model As PrefsModel
 	Private Localization As PrefsLocalization
-	#If B4J
 	Private Theme As PrefsTheme
+	#If B4J
 	Private FileProvider As PrefsFileProvider
 	#End If
 	Private CustomRenderers As Map
@@ -48,6 +49,9 @@ Sub Class_Globals
 	Private ActionButtons As Map
 	Private BrowseButtons As Map
 	Private ClearButtons As Map
+	Private RevealIcons As Map
+	Private RevealedFields As Map
+	Private PasswordRevealed As Map
 	Private PageTitle As Label
 	Private StatusLabel As Label
 	Private SaveButton As Button
@@ -67,8 +71,8 @@ Public Sub Initialize(TargetContainer As B4XView, ValueController As PrefsContro
 	Controller = ValueController
 	Model = Definition
 	Localization = L10n
-	#If B4J
 	Theme = UiTheme
+	#If B4J
 	FileProvider = Provider
 	#End If
 	CustomRenderers = Renderers
@@ -79,6 +83,60 @@ Public Sub Initialize(TargetContainer As B4XView, ValueController As PrefsContro
 	#If B4J Or B4A
 	Container = TargetContainer
 	BuildPage
+	#End If
+End Sub
+
+' Returns the primary view for a preference id, or Null when the id is unknown.
+' The object type follows the platform renderer (TextField/EditText, CheckBox,
+' ComboBox/Spinner, Slider/SeekBar, ListView, DatePicker, the custom handle, ...).
+Public Sub GetItem (Id As String) As Object
+	If Controls.IsInitialized And Controls.ContainsKey(Id) Then Return Controls.Get(Id)
+	If ActionButtons.IsInitialized And ActionButtons.ContainsKey(Id) Then Return ActionButtons.Get(Id)
+	Return Null
+End Sub
+
+' Returns the title view for a preference id, or Null when the id is unknown.
+Public Sub GetTitle (Id As String) As Object
+	If TitleLabels.IsInitialized And TitleLabels.ContainsKey(Id) Then Return TitleLabels.Get(Id)
+	Return Null
+End Sub
+
+' Applies Theme.UiFont / Theme.ButtonBold to the built page controls.
+Private Sub ApplyUiFonts
+	If Theme = Null Then Return
+	If Theme.UiFont = Null And Theme.ButtonBold = False Then Return
+	#If B4J
+	ApplyLabelFont(PageTitle, False)
+	ApplyLabelFont(StatusLabel, False)
+	For Each V As Object In SectionLabels.Values
+		ApplyLabelFont(V, False)
+	Next
+	For Each V As Object In TitleLabels.Values
+		ApplyLabelFont(V, False)
+	Next
+	For Each V As Object In SliderLabels.Values
+		ApplyLabelFont(V, False)
+	Next
+	#Else If B4A
+	ApplyViewFont(PageTitle, False)
+	ApplyViewFont(StatusLabel, False)
+	For Each V As Object In SectionLabels.Values
+		ApplyViewFont(V, False)
+	Next
+	For Each V As Object In TitleLabels.Values
+		ApplyViewFont(V, False)
+	Next
+	For Each V As Object In SliderLabels.Values
+		ApplyViewFont(V, False)
+	Next
+	For Each V As Object In Controls.Values
+		ApplyViewFont(V, False)
+	Next
+	#End If
+	#If B4J Or B4A
+	ApplyButtonFont(SaveButton)
+	ApplyButtonFont(CancelButton)
+	ApplyButtonFont(ResetButton)
 	#End If
 End Sub
 
@@ -198,6 +256,7 @@ Private Sub BuildPage
 	If BuildError <> "" Then
 		StatusLabel.Text = BuildError
 	End If
+	ApplyUiFonts
 End Sub
 #End If
 
@@ -213,6 +272,9 @@ Private Sub InitMaps
 	ActionButtons.Initialize
 	BrowseButtons.Initialize
 	ClearButtons.Initialize
+	RevealIcons.Initialize
+	RevealedFields.Initialize
+	PasswordRevealed.Initialize
 	CustomHandles.Initialize
 	BuildError = ""
 End Sub
@@ -260,8 +322,35 @@ Private Sub AddPreference(Pref As Map)
 			Input.Text = "" & Controller.GetValue(Id)
 			If TypeName = "time" Then Input.PromptText = Localization.Text("format.time")
 			If TypeName = "datetime" Then Input.PromptText = Localization.Text("format.datetime")
-			Content.AddNode(Input, InputLeft, RowTop, ContentWidth - 40 - InputLeft, 36)
+			If TypeName = "password" Then
+				Input.Style = PasswordInputCss
+			End If
+			Dim InputWidth As Int = ContentWidth - 40 - InputLeft
+			Content.AddNode(Input, InputLeft, RowTop, InputWidth, 36)
 			Controls.Put(Id, Input)
+			If TypeName = "password" Then
+				Dim PlainInput As TextField
+				PlainInput.Initialize("page")
+				PlainInput.Tag = Id
+				PlainInput.Text = Input.Text
+				PlainInput.Style = PasswordInputCss
+				PlainInput.Visible = False
+				Content.AddNode(PlainInput, InputLeft, RowTop, InputWidth, 36)
+				RevealedFields.Put(Id, PlainInput)
+				Dim RevealIcon As Button
+				RevealIcon.Initialize("pageReveal")
+				RevealIcon.Tag = Id
+				RevealIcon.Text = RevealIconGlyph(False)
+				RevealIcon.TooltipText = RevealIconHint(False)
+				RevealIcon.Style = RevealIconCss
+				RevealIcon.TextColor = fx.Colors.From32Bit(Theme.SecondaryTextColor)
+				Dim RevealView As B4XView = RevealIcon
+				RevealView.Font = xui.CreateMaterialIcons(18)
+				RevealView.SetTextAlignment("CENTER", "CENTER")
+				Content.AddNode(RevealIcon, InputLeft + InputWidth - 32, RowTop + 3, 30, 30)
+				RevealIcons.Put(Id, RevealIcon)
+				PasswordRevealed.Put(Id, False)
+			End If
 		Else If TypeName = "multiline" Then
 			Dim MultilineInput As TextArea
 			MultilineInput.Initialize("page")
@@ -410,8 +499,33 @@ Private Sub AddPreference(Pref As Map)
 			If TypeName = "time" Then Input.Hint = Localization.Text("format.time")
 			If TypeName = "datetime" Then Input.Hint = Localization.Text("format.datetime")
 			Input.Text = "" & Controller.GetValue(Id)
-			Content.AddView(Input, 16dip, RowTop, InnerWidth, 52dip)
+			Dim InputWidth As Int = InnerWidth
+			Content.AddView(Input, 16dip, RowTop, InputWidth, 52dip)
 			Controls.Put(Id, Input)
+			If TypeName = "password" Then
+				PadPasswordInput(Input)
+				Dim RevealIcon As Button
+				RevealIcon.Initialize("pageReveal")
+				RevealIcon.Tag = Id
+				RevealIcon.Text = RevealIconGlyph(False)
+				RevealIcon.TextSize = 20
+				RevealIcon.Typeface = Typeface.MATERIALICONS
+				RevealIcon.Gravity = Gravity.CENTER
+				RevealIcon.TextColor = Colors.Gray
+				Dim RevealView As B4XView = RevealIcon
+				RevealView.SetColorAndBorder(Colors.Transparent, 0, 0, 0)
+				Try
+					Dim RevealJo As JavaObject = RevealIcon
+					Dim ZeroElevation As Float
+					ZeroElevation = 0
+					RevealJo.RunMethod("setElevation", Array(ZeroElevation))
+				Catch
+					Log("RevealIcon elevation: " & LastException.Message)
+				End Try
+				Content.AddView(RevealIcon, 16dip + InnerWidth - 48dip, RowTop + 4dip, 44dip, 44dip)
+				RevealIcons.Put(Id, RevealIcon)
+				PasswordRevealed.Put(Id, False)
+			End If
 			RowTop = RowTop + 60dip
 		Else If TypeName = "multiline" Then
 			Dim MultilineInput As EditText
@@ -656,6 +770,65 @@ Private Sub BuildProviderOptions(Pref As Map) As Map
 End Sub
 #End If
 
+Private Sub RevealIconGlyph (Revealed As Boolean) As String
+	' Material Icons: visibility / visibility_off.
+	If Revealed Then Return Chr(0xE8F5)
+	Return Chr(0xE8F4)
+End Sub
+
+Private Sub RevealIconHint (Revealed As Boolean) As String
+	Dim Key As String = "ui.show_password"
+	If Revealed Then Key = "ui.hide_password"
+	Dim Result As String = Localization.Text(Key)
+	If Result = Key Then
+		' Older host dictionaries may not have the reveal keys yet.
+		If Revealed Then Return "Hide password"
+		Return "Show password"
+	End If
+	Return Result
+End Sub
+
+Private Sub RefreshRevealIcons
+	For Each Id As String In RevealIcons.Keys
+		Dim RevealIcon As Button = RevealIcons.Get(Id)
+		Dim Revealed As Boolean = PasswordRevealed.GetDefault(Id, False)
+		RevealIcon.Text = RevealIconGlyph(Revealed)
+		#If B4J
+		RevealIcon.TooltipText = RevealIconHint(Revealed)
+		#End If
+	Next
+End Sub
+
+Private Sub ToggleReveal (Id As String)
+	If RevealIcons.ContainsKey(Id) = False Then Return
+	Dim Revealed As Boolean = Not(PasswordRevealed.GetDefault(Id, False))
+	PasswordRevealed.Put(Id, Revealed)
+	RefreshRevealIcons
+	#If B4J
+	Dim Input As TextField = Controls.Get(Id)
+	Dim PlainInput As TextField = RevealedFields.Get(Id)
+	If Revealed Then
+		PlainInput.Text = Input.Text
+		PlainInput.Visible = True
+		Input.Visible = False
+		PlainInput.RequestFocus
+	Else
+		Input.Text = PlainInput.Text
+		PlainInput.Visible = False
+		Input.Visible = True
+		Input.RequestFocus
+	End If
+	#Else If B4A
+	Dim Input As EditText = Controls.Get(Id)
+	Input.PasswordMode = Not(Revealed)
+	#End If
+End Sub
+
+Private Sub pageReveal_Click
+	Dim RevealIcon As Button = Sender
+	ToggleReveal("" & RevealIcon.Tag)
+End Sub
+
 #If B4J
 Private Sub pageBrowse_Click
 	Dim BrowseButton As Button = Sender
@@ -741,6 +914,10 @@ Private Sub UpdateControl(Id As String, Value As Object)
 		Case "text", "number", "password", "time", "datetime", "file", "directory"
 			Dim Input As TextField = Controls.Get(Id)
 			Input.Text = "" & Value
+			If RevealedFields.IsInitialized And RevealedFields.ContainsKey(Id) Then
+				Dim PlainInput As TextField = RevealedFields.Get(Id)
+				PlainInput.Text = "" & Value
+			End If
 		Case "multiline"
 			Dim MultilineInput As TextArea = Controls.Get(Id)
 			MultilineInput.Text = "" & Value
@@ -901,6 +1078,7 @@ Public Sub RefreshLocalization
 		Dim BrowseButton As Button = BrowseButtons.Get(ButtonId)
 		BrowseButton.Text = Localization.Text("ui.browse")
 	Next
+	RefreshRevealIcons
 	#If B4J
 	For Each ButtonId As String In ClearButtons.Keys
 		Dim ClearButton As Button = ClearButtons.Get(ButtonId)
@@ -933,7 +1111,10 @@ Public Sub RefreshTheme
 		SectionTitle.TextColor = fx.Colors.From32Bit(Theme.SecondaryTextColor)
 	Next
 	For Each Id As String In Controls.Keys
-		If ControlTypes.Get(Id) = "text" Or ControlTypes.Get(Id) = "number" Or ControlTypes.Get(Id) = "password" Or ControlTypes.Get(Id) = "time" Or ControlTypes.Get(Id) = "datetime" Then
+		If ControlTypes.Get(Id) = "password" Then
+			Dim Input As TextField = Controls.Get(Id)
+			Input.Style = PasswordInputCss
+		Else If ControlTypes.Get(Id) = "text" Or ControlTypes.Get(Id) = "number" Or ControlTypes.Get(Id) = "time" Or ControlTypes.Get(Id) = "datetime" Then
 			Dim Input As TextField = Controls.Get(Id)
 			Input.Style = InputCss
 		Else If ControlTypes.Get(Id) = "file" Or ControlTypes.Get(Id) = "directory" Then
@@ -960,6 +1141,14 @@ Public Sub RefreshTheme
 			RefreshCustom(Id, ReadCustom(Id))
 		End If
 	Next
+	For Each Id As String In RevealedFields.Keys
+		Dim PlainInput As TextField = RevealedFields.Get(Id)
+		PlainInput.Style = PasswordInputCss
+	Next
+	For Each Id As String In RevealIcons.Keys
+		Dim RevealIcon As Button = RevealIcons.Get(Id)
+		RevealIcon.TextColor = fx.Colors.From32Bit(Theme.SecondaryTextColor)
+	Next
 	For Each Id As String In ActionButtons.Keys
 		Dim ActionButton As Button = ActionButtons.Get(Id)
 		ActionButton.Style = "-fx-background-color: " & ColorCss(Theme.AccentColor) & "; -fx-text-fill: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
@@ -971,12 +1160,15 @@ Public Sub RefreshTheme
 		If ControlTypes.Get(Id) = "custom" Then RefreshCustom(Id, ReadCustom(Id))
 	Next
 	#End If
+	ApplyUiFonts
 End Sub
 
 Public Sub SetTheme(Value As PrefsTheme)
-	#If B4J
 	Theme = Value
+	#If B4J
 	RefreshTheme
+	#Else If B4A
+	ApplyUiFonts
 	#End If
 End Sub
 
@@ -1005,6 +1197,10 @@ Private Sub ApplyButtonStyles
 		Dim ClearButton As Button = ClearButtons.Get(ButtonId)
 		ClearButton.Style = SecondaryStyle
 	Next
+	For Each ButtonId As String In RevealIcons.Keys
+		Dim RevealIcon As Button = RevealIcons.Get(ButtonId)
+		RevealIcon.TextColor = fx.Colors.From32Bit(Theme.SecondaryTextColor)
+	Next
 End Sub
 
 Private Sub ApplyFocusPolicy
@@ -1021,6 +1217,12 @@ Private Sub ApplyFocusPolicy
 	Next
 	For Each Id As String In ClearButtons.Keys
 		ApplyFocusability(ClearButtons.Get(Id))
+	Next
+	For Each Id As String In RevealIcons.Keys
+		ApplyFocusability(RevealIcons.Get(Id))
+	Next
+	For Each Id As String In RevealedFields.Keys
+		ApplyFocusability(RevealedFields.Get(Id))
 	Next
 	ApplyFocusability(SaveButton)
 	ApplyFocusability(CancelButton)
@@ -1053,8 +1255,68 @@ Private Sub SliderCss As String
 	Return "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 End Sub
 
+Private Sub UiFontFamily As String
+	If Theme.UiFont = Null Then Return ""
+	Dim F As Font = Theme.UiFont
+	Return F.FamilyName
+End Sub
+
+Private Sub UiFontCss As String
+	Dim Family As String = UiFontFamily
+	If Family = "" Then Return ""
+	Dim Css As String = " -fx-font-family: " & Chr(34) & Family & Chr(34) & ";"
+	If Theme.UiFontSize > 0 Then Css = Css & " -fx-font-size: " & Theme.UiFontSize & ";"
+	Return Css
+End Sub
+
+Private Sub FontSizeFor (Current As Double) As Double
+	If Theme.UiFontSize > 0 Then Return Theme.UiFontSize
+	Return Current
+End Sub
+
+Private Sub ApplyLabelFont (V As Object, Bold As Boolean)
+	If Theme.UiFont = Null Then Return
+	Dim Family As String = UiFontFamily
+	If Family = "" Then Return
+	If V Is Label Then
+		Dim L As Label = V
+		L.Font = fx.CreateFont(Family, FontSizeFor(L.Font.Size), Bold, False)
+	Else If V Is CheckBox Then
+		Dim C As CheckBox = V
+		C.Font = fx.CreateFont(Family, FontSizeFor(C.Font.Size), Bold, False)
+	End If
+End Sub
+
+Private Sub ApplyButtonFont (B As Button)
+	Dim Bold As Boolean = Theme.ButtonBold
+	If Theme.UiFont = Null Then
+		If Bold Then
+			If B.Style.Contains("-fx-font-weight: bold;") = False Then B.Style = B.Style & " -fx-font-weight: bold;"
+		End If
+		Return
+	End If
+	Dim Family As String = UiFontFamily
+	If Family = "" Then Return
+	B.Font = fx.CreateFont(Family, FontSizeFor(B.Font.Size), Bold, False)
+	If Bold Then
+		If B.Style.Contains("-fx-font-weight: bold;") = False Then B.Style = B.Style & " -fx-font-weight: bold;"
+	End If
+End Sub
+
 Private Sub InputCss As String
-	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;"
+	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;" & UiFontCss
+End Sub
+
+' Password fields keep room on the right so the inline reveal icon never covers
+' the text or caret.
+Private Sub PasswordInputCss As String
+	Return InputCss & " -fx-padding: 4 34 4 8;"
+End Sub
+
+' The reveal control is a transparent button so it looks like an inline glyph
+' while still supporting keyboard activation and click events.
+Private Sub RevealIconCss As String
+	Return "-fx-background-color: transparent; -fx-padding: 0; -fx-background-radius: 0; -fx-focus-color: transparent; -fx-faint-focus-color: transparent;"
 End Sub
 
 Private Sub CheckCss As String
@@ -1085,6 +1347,55 @@ End Sub
 #End If
 
 #If B4A
+Private Sub ApplyViewFont (V As Object, Bold As Boolean)
+	If Theme.UiFont = Null Then Return
+	Dim F As Typeface = Theme.UiFont
+	If Bold Then F = Typeface.CreateNew(F, Typeface.STYLE_BOLD)
+	If V Is CheckBox Then
+		Dim C As CheckBox = V
+		C.Typeface = F
+		If Theme.UiFontSize > 0 Then C.TextSize = Theme.UiFontSize
+	Else If V Is Label Then
+		Dim L As Label = V
+		L.Typeface = F
+		If Theme.UiFontSize > 0 Then L.TextSize = Theme.UiFontSize
+	Else If V Is EditText Then
+		Dim E As EditText = V
+		E.Typeface = F
+		If Theme.UiFontSize > 0 Then E.TextSize = Theme.UiFontSize
+	Else If V Is List Then
+		Dim Lst As List = V
+		For Each Item As Object In Lst
+			ApplyViewFont(Item, Bold)
+		Next
+	End If
+End Sub
+
+Private Sub ApplyButtonFont (B As Button)
+	Dim Bold As Boolean = Theme.ButtonBold
+	If Theme.UiFont = Null Then
+		If Bold Then B.Typeface = Typeface.DEFAULT_BOLD
+		Return
+	End If
+	Dim F As Typeface = Theme.UiFont
+	If Bold Then F = Typeface.CreateNew(F, Typeface.STYLE_BOLD)
+	B.Typeface = F
+	If Theme.UiFontSize > 0 Then B.TextSize = Theme.UiFontSize
+End Sub
+
+Private Sub PadPasswordInput (Input As EditText)
+	Try
+		Dim Jo As JavaObject = Input
+		Dim LeftPad As Int = Jo.RunMethod("getPaddingLeft", Null)
+		Dim TopPad As Int = Jo.RunMethod("getPaddingTop", Null)
+		Dim RightPad As Int = Jo.RunMethod("getPaddingRight", Null)
+		Dim BottomPad As Int = Jo.RunMethod("getPaddingBottom", Null)
+		Jo.RunMethod("setPadding", Array(LeftPad, TopPad, RightPad + 48dip, BottomPad))
+	Catch
+		Log("PadPasswordInput: " & LastException.Message)
+	End Try
+End Sub
+
 Private Sub pageSave_Click
 	If SaveDraft Then StatusLabel.Text = Localization.Text("ui.saved")
 End Sub
@@ -1193,6 +1504,13 @@ Private Sub SaveDraft As Boolean
 					End If
 					Dim NumberValue As Double = Input.Text
 					Value = NumberValue
+				Else If TypeName = "password" Then
+					If PasswordRevealed.GetDefault(Id, False) Then
+						Dim PlainInput As TextField = RevealedFields.Get(Id)
+						Value = PlainInput.Text
+					Else
+						Value = Input.Text
+					End If
 				Else
 					Value = Input.Text
 				End If

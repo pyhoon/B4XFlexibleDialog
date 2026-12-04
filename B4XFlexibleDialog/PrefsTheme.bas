@@ -40,6 +40,16 @@ Sub Class_Globals
 	' Header bar colours (default = secondary button colours).
 	Public HeaderBackgroundColor As Int
 	Public HeaderTextColor As Int
+	' Optional custom UI font. Assign a B4J Font (fx.LoadFont / fx.CreateFont)
+	' or a B4A Typeface (Typeface.LoadFromAssets / Typeface.Create). Null keeps
+	' the platform font. UiFontSize > 0 also overrides label/input/button text
+	' sizes; 0 keeps each control's current size. Material Icons controls are
+	' never changed.
+	Public UiFont As Object
+	Public UiFontSize As Int
+	' Makes the modal/page bottom action buttons (Save/Cancel/Reset and the
+	' dialog's Language/Theme toggles) bold.
+	Public ButtonBold As Boolean
 End Sub
 
 Public Sub Initialize(Dark As Boolean)
@@ -60,6 +70,9 @@ Public Sub Initialize(Dark As Boolean)
 	HeaderCloseFontSize = 18
 	HeaderBackgroundColor = SecondaryButtonBackgroundColor
 	HeaderTextColor = SecondaryButtonTextColor
+	UiFont = Null
+	UiFontSize = 0
+	ButtonBold = False
 End Sub
 
 Private Sub ApplyTheme(Dark As Boolean)

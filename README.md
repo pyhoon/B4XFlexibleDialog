@@ -188,7 +188,7 @@ Supported preference contracts:
 | --- | --- | --- |
 | `text` | String; omitted default becomes `""` | No extra options. |
 | `multiline` | String; omitted default becomes `""` | Wrapped multi-line editor. |
-| `password` | String; omitted default becomes `""` | Masked B4J password field; values are still in-memory plaintext. |
+| `password` | String; omitted default becomes `""` | Masked field with an inline eye icon (B4J and B4A) that toggles reveal; values are still in-memory plaintext. |
 | `number` | Numeric; omitted default becomes `0` | Optional numeric `options.min` and `options.max`; bounds must be ordered and contain the default and saved value. |
 | `switch` | Boolean; omitted default becomes `false` | No extra options. |
 | `checkbox` | Boolean; omitted default becomes `false` | B4J checkbox control; visually the same native control as `switch` for now. |
@@ -231,6 +231,8 @@ Theme.HeaderCloseFocusRingVisible = True ' Focus ring on the B4J header X button
 Theme.HeaderCloseText = Chr(0xE5CD) ' Material Icons "close" glyph
 Theme.HeaderCloseFontFamily = "Material Icons" ' Or "Font Awesome 6 Free"
 Theme.HeaderCloseFontSize = 18
+Theme.UiFontSize = 16 ' Optional shared text size; 0 keeps each default
+Theme.ButtonBold = True ' Bottom action buttons
 Dim Dark As Boolean = Prefs.IsDarkTheme
 If Prefs.LoadDefinition(DefinitionJson) = False Then Log(Prefs.LastError)
 
@@ -264,6 +266,26 @@ Prefs.CreatePage(MainForm.RootPane) ' Anchors a page in this caller-owned B4XVie
 Prefs.RefreshPage ' Rebuilds visible values from committed state
 Prefs.DisposePage ' Removes only the library-owned page node
 ```
+
+### Fonts and per-item views
+
+Set `Theme.UiFont` before showing the dialog or creating the page to apply a custom font to built-in labels (including the main/header title), inputs, and buttons. Supply a JavaFX `Font` on B4J or an Android `Typeface` on B4A; make sure the font is available to the app:
+
+```vb
+' B4J: add the font file to Files and load it before Show/CreatePage.
+Dim CustomFont As Font = fx.LoadFont(File.DirAssets, "NotoSansSC-Regular.otf", 16)
+Theme.UiFont = CustomFont
+Theme.UiFontSize = 16 ' Optional; leave 0 to retain per-control sizes
+Theme.ButtonBold = True
+
+' B4A equivalent:
+Dim CustomFont As Typeface = Typeface.LoadFromAssets("NotoSansSC-Regular.otf")
+Theme.UiFont = CustomFont
+Theme.UiFontSize = 16
+Theme.ButtonBold = True
+```
+
+For precise styling, `GetPageItem(Id)` / `GetPageTitle(Id)` return the platform-native view for a preference after `CreatePage`. `GetDialogItem(Id)` / `GetDialogTitle(Id)` work from `<prefix>_DialogReady` on B4J (the modal `Show` blocks) and after `Show` on B4A. For example, cast a returned switch item to `Panel`/`B4XView` as appropriate and adjust its layout, or cast a text item to `TextField` (B4J) / `EditText` (B4A) to set its background/font. The returned object type depends on the preference renderer. Theme changes rebuild built-in styling, so reapply one-off customizations after a theme change; use a custom renderer for styling that must persist.
 
 Every name above is a public sub on the facade and is the finalized API for this release, compiled and verified against B4JBuilder 10.70 and B4ABuilder 14.20. `Owner` is the B4J `Form`, the B4A `Activity`, or the B4i `Page`; `EventTarget`/`EventName` select the callback module and `<prefix>_*` subs. Getters (`GetLanguage`, `IsDarkTheme`, `GetTheme`, `GetValues`, `GetStore`, `GetFileProvider`, `GetCustomRenderer`) are read-only accessors.
 
@@ -415,5 +437,7 @@ B4i is not planned for the near term: its facade/page branches and directory pic
 | `SwitchFocusRingVisible` | Same, for switch preferences only. |
 | `HeaderCloseFocusRingVisible` | Focus ring on the header X. |
 | `HeaderCloseText` / `HeaderCloseFontFamily` / `HeaderCloseFontSize` | Header close glyph and font. |
+| `UiFont` / `UiFontSize` | Optional shared font and size for built-in labels, inputs, and buttons; use JavaFX `Font` on B4J and Android `Typeface` on B4A. |
+| `ButtonBold` | Bold the dialog/page bottom action buttons. |
 
 Header text uses a plain ` *` suffix for required preferences; choice lists longer than 0 items filter while typing.

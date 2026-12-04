@@ -37,6 +37,8 @@
   "ui.reset_done": "Defaults restored",
   "ui.browse": "Browse",
   "ui.clear": "Clear",
+  "ui.show_password": "Show password",
+  "ui.hide_password": "Hide password",
   "ui.saved": "Changes saved",
   "ui.cancelled": "Edits discarded",
   "validation.number": "Enter a valid number",

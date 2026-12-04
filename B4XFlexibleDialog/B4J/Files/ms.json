@@ -34,6 +34,8 @@
   "ui.reset_done": "Tetapan asal dipulihkan",
   "ui.browse": "Pilih",
   "ui.clear": "Kosongkan",
+  "ui.show_password": "Tunjuk kata laluan",
+  "ui.hide_password": "Sembunyi kata laluan",
   "ui.saved": "Perubahan disimpan",
   "ui.cancelled": "Suntingan dibatalkan",
   "validation.number": "Masukkan nombor yang sah",
