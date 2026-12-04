@@ -2040,8 +2040,9 @@ End Sub
 
 Private Sub DateInputCss As String
 	' DatePicker has a heavier default border; keep it to 1px like the other inputs.
-	Return InputCss & " -fx-border-width: 1; -fx-background-insets: 0;"
+	Return InputCss & " -fx-border-width: 1; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4; -fx-background-insets: 0;"
 End Sub
+
 Private Sub InputCss As String
 	Return "-fx-control-inner-background: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-background-color: " & ColorCss(Theme.InputBackgroundColor) & "; -fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-prompt-text-fill: " & ColorCss(Theme.SecondaryTextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & "; -fx-border-color: " & ColorCss(Theme.InputBorderColor) & "; -fx-border-radius: 4; -fx-background-radius: 4;" & UiFontCss
 End Sub

@@ -97,6 +97,7 @@
     -fx-background-color: -prefs-input-bg;
     -fx-text-fill: -prefs-input-text;
     -fx-border-color: -prefs-input-border;
+    -fx-border-width: 1px;
 }
 
 .prefs-surface .date-picker > .arrow-button {
