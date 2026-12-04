@@ -260,6 +260,7 @@ Private Sub ShowB4J As Boolean
 	HeaderTitle.Font = fx.CreateFont("System", 15, True, False)
 	DialogForm.RootPane.AddNode(HeaderTitle, 12, 8, ContentWidth - 70, 28)
 	HeaderClose.Initialize("dlg")
+	HeaderClose.StyleClasses.Add("prefs-header-close")
 	HeaderClose.Text = Theme.HeaderCloseText
 	HeaderClose.Tag = "headerclose"
 	HeaderClose.Style = HeaderCloseCss
@@ -1762,7 +1763,7 @@ Private Sub ApplyHeaderStyle
 	Jo.RunMethod("setStyle", Array(Css))
 End Sub
 Private Sub HeaderCloseCss As String
-	Dim Css As String = "-fx-background-color: transparent; -fx-padding: 0; -fx-alignment: center; -fx-text-fill: " & ColorCss(Theme.HeaderTextColor) & "; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
+	Dim Css As String = "-fx-padding: 0; -fx-alignment: center; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
 	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
 	If Theme.FocusRingVisible And Theme.HeaderCloseFocusRingVisible Then
 		Css = Css & " -fx-focus-color: " & ColorCss(Theme.HeaderTextColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.HeaderTextColor) & ";"
@@ -1937,7 +1938,7 @@ Private Sub DialogEsc_Event (MethodName As String, Args() As Object) As Object
 End Sub
 Private Sub ApplyTheme
 	Dim Radius As Int = Max(0, Theme.DialogCornerRadius)
-	Dim Css As String = "-fx-background-color: " & ColorCss(Theme.BackgroundColor) & "; -prefs-input-bg: " & ColorCss(Theme.InputBackgroundColor) & "; -prefs-input-text: " & ColorCss(Theme.TextColor) & "; -prefs-input-border: " & ColorCss(Theme.InputBorderColor) & "; -prefs-accent: " & ColorCss(Theme.AccentColor) & "; -prefs-checkmark-text: " & ColorCss(Theme.PrimaryButtonTextColor) & ";"
+	Dim Css As String = "-fx-background-color: " & ColorCss(Theme.BackgroundColor) & "; -prefs-input-bg: " & ColorCss(Theme.InputBackgroundColor) & "; -prefs-input-text: " & ColorCss(Theme.TextColor) & "; -prefs-input-border: " & ColorCss(Theme.InputBorderColor) & "; -prefs-accent: " & ColorCss(Theme.AccentColor) & "; -prefs-checkmark-text: " & ColorCss(Theme.PrimaryButtonTextColor) & "; -prefs-header-text: " & ColorCss(Theme.HeaderTextColor) & ";"
 	If Radius > 0 Then Css = Css & " -fx-background-radius: " & Radius & "; -fx-border-radius: " & Radius & ";"
 	If Theme.DialogBorderVisible And Theme.DialogBorderWidth > 0 Then Css = Css & " -fx-border-color: " & ColorCss(Theme.DialogBorderColor) & "; -fx-border-width: " & Theme.DialogBorderWidth & ";"
 	If Radius > 0 Then
