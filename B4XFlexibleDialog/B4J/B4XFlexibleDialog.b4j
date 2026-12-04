@@ -147,7 +147,7 @@ Private Sub ApplyDialogTheme (T As PrefsTheme)
 	T.DialogBorderWidth = 1
 	T.DialogBorderColor = xui.Color_DarkGray
 	T.DialogCornerRadius = 9
-	T.HeaderCloseFocusRingVisible = True
+	'T.HeaderCloseFocusRingVisible = True
 	T.HeaderCloseText = Chr(0xE5CD)
 	T.HeaderCloseFontFamily = "Material Icons"
 	T.HeaderCloseFontSize = 18
