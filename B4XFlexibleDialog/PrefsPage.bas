@@ -1285,6 +1285,15 @@ Private Sub FaintFocusCss As String
 	Return "transparent"
 End Sub
 
+Private Sub CheckboxFocusColorCss As String
+	If Theme.FocusRingVisible And Theme.CheckboxFocusRingVisible Then Return ColorCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
+
+Private Sub CheckboxFaintFocusCss As String
+	If Theme.FocusRingVisible And Theme.CheckboxFocusRingVisible Then Return FaintCss(Theme.AccentColor)
+	Return "transparent"
+End Sub
 Private Sub SliderCss As String
 	Return "-fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
 End Sub
@@ -1354,7 +1363,7 @@ Private Sub RevealIconCss As String
 End Sub
 
 Private Sub CheckCss As String
-	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & FocusColorCss & "; -fx-faint-focus-color: " & FaintFocusCss & ";"
+	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & CheckboxFocusColorCss & "; -fx-faint-focus-color: " & CheckboxFaintFocusCss & ";"
 End Sub
 
 Private Sub SetSwitchValue (Id As String, Value As Boolean)
