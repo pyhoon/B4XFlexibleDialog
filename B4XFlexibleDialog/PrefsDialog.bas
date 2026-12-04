@@ -1707,7 +1707,11 @@ Private Sub PrefsFocus_Event (MethodName As String, Args() As Object) As Object
 		Dim Focused As Boolean = Args(2)
 		Dim Suffix As String = FocusSuffix
 		If V Is CheckBox Then
-			Suffix = FocusSuffixCheck
+			If Theme.CheckboxFocusRingVisible = False Then
+				Suffix = ""
+			Else
+				Suffix = FocusSuffixCheck
+			End If
 		Else If IsSwitchOverlay(V) Then
 			If Theme.SwitchFocusRingVisible = False Then Suffix = ""
 		Else If IsHeaderClose(V) Then
