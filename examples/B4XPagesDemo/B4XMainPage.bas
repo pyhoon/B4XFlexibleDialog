@@ -49,6 +49,7 @@ End Sub
 'This event will be called once, before the page becomes visible.
 Private Sub B4XPage_Created (Root1 As B4XView)
 	Root = Root1
+	B4XPages.SetTitle(Me, "B4XFlexibleDialog B4XPages demo")
 	TitleLabel.Initialize("")
 	TitleLabel.Text = "B4XFlexibleDialog"
 	TitleLabel.As(B4XView).TextSize = 22
@@ -93,21 +94,15 @@ Private Sub Setup
 	Facade.SetDictionary("en", En)
 	Facade.SetDictionary("ms", Ms)
 	Facade.SetLanguage("en")
-	Facade.SetTheme(Facade.CreateLightTheme)
 	#If B4J
 	' Load the icon face before the dialog builds its header.
 	xui.CreateMaterialIcons(18)
-	' Exercise the desktop-only modal frame and icon close button options.
-	Dim DemoTheme As PrefsTheme = Facade.GetTheme
-	DemoTheme.DialogBorderVisible = True
-	DemoTheme.DialogBorderWidth = 1
-	DemoTheme.DialogBorderColor = xui.Color_DarkGray'DemoTheme.AccentColor
-	DemoTheme.DialogCornerRadius = 12
-	DemoTheme.HeaderCloseFocusRingVisible = True
-	DemoTheme.HeaderCloseText = Chr(0xE5CD)
-	DemoTheme.HeaderCloseFontFamily = "Material Icons"
-	DemoTheme.HeaderCloseFontSize = 18
 	#End If
+	' Mirror the library demo's theme: bordered/rounded dialog, focus rings,
+	' classic switch without its own ring, icon close button and bold actions.
+	Dim DemoTheme As PrefsTheme = Facade.CreateLightTheme
+	ApplyDemoTheme(DemoTheme)
+	Facade.SetTheme(DemoTheme)
 	If Facade.LoadDefinition(File.ReadString(File.DirAssets, "settings.json")) = False Then
 		Log("Definition error: " & Facade.LastError)
 		Return
@@ -133,6 +128,24 @@ Private Sub Setup
 	#Else
 	Facade.CreatePage(PageHost)
 	#End If
+End Sub
+
+' Shared dialog/page styling, applied to light and dark themes alike. Fields
+' that only matter on one platform are harmless on the other.
+Private Sub ApplyDemoTheme (T As PrefsTheme)
+	T.DialogBorderVisible = True
+	T.DialogBorderWidth = 1
+	T.DialogBorderColor = xui.Color_DarkGray
+	T.DialogCornerRadius = 9
+	T.FocusEnabled = True
+	T.FocusRingVisible = True
+	' The classic switch has its own visual state; keep its focus ring off.
+	T.SwitchFocusRingVisible = False
+	'T.HeaderCloseFocusRingVisible = True
+	T.HeaderCloseText = Chr(0xE5CD)
+	T.HeaderCloseFontFamily = "Material Icons"
+	T.HeaderCloseFontSize = 18
+	T.ButtonBold = True
 End Sub
 
 #If B4J

@@ -1,4 +1,16 @@
 /* Theme lookups are set on the dialog root pane by PrefsDialog.ApplyTheme. */
+.prefs-header-close {
+    -fx-background-color: transparent;
+    /* -fx-background-radius: 4px; */
+    -fx-cursor: hand;
+    -fx-text-fill: -prefs-header-text;
+}
+
+.prefs-header-close:hover {
+    -fx-background-color: #e53935;
+    -fx-text-fill: white;
+}
+
 .prefs-surface .check-box {
     -fx-text-fill: -prefs-input-text;
     -fx-accent: -prefs-accent;
