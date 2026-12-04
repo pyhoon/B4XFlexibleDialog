@@ -186,3 +186,23 @@
 .prefs-surface .combo-box-base > .arrow-button > .arrow {
     -fx-background-color: -prefs-input-text;
 }
+
+/* 2026-12-05: theme date-picker month/year navigation buttons. */
+.date-picker-popup .left-button,
+.date-picker-popup .right-button,
+.date-picker-popup .spinner .left-button,
+.date-picker-popup .spinner .right-button,
+.date-picker-popup .spinner .button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -prefs-checkmark-text;
+    -fx-padding: 0 6px 0 6px;
+}
+
+.date-picker-popup .left-button .arrow,
+.date-picker-popup .right-button .arrow,
+.date-picker-popup .spinner .left-button .arrow,
+.date-picker-popup .spinner .right-button .arrow,
+.date-picker-popup .spinner .button .arrow {
+    -fx-background-color: -prefs-checkmark-text;
+}
