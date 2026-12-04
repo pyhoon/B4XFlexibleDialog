@@ -38,7 +38,6 @@ End Sub
 
 Sub AppStart (Form1 As Form, Args() As String)
 	MainForm = Form1
-	MainForm.Title = "B4XFlexibleDialog B4XPages demo"
 	Dim PagesManager As B4XPagesManager
 	PagesManager.Initialize(MainForm)
 	MainForm.Show
