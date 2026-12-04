@@ -170,3 +170,19 @@
 .prefs-surface .corner {
     -fx-background-color: -prefs-input-bg;
 }
+
+/* 2026-12-05: themed arrow button for (editable/searchable) choice lists. */
+.prefs-surface .combo-box > .arrow-button,
+.prefs-surface .combo-box-base > .arrow-button {
+    -fx-background-color: -prefs-input-bg;
+    -fx-border-color: -prefs-input-border;
+    -fx-border-width: 0 0 0 1px;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0 4 4 0;
+    -fx-border-radius: 0 4 4 0;
+}
+
+.prefs-surface .combo-box > .arrow-button > .arrow,
+.prefs-surface .combo-box-base > .arrow-button > .arrow {
+    -fx-background-color: -prefs-input-text;
+}
