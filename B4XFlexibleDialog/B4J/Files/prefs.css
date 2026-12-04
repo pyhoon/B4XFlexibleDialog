@@ -1,4 +1,4 @@
-/* Theme lookups are set on the dialog root pane by PrefsDialog.ApplyTheme. */
+﻿/* Theme lookups are set on the dialog root pane by PrefsDialog.ApplyTheme. */
 .prefs-header-close {
     -fx-background-color: transparent;
     /* -fx-background-radius: 4px; */
