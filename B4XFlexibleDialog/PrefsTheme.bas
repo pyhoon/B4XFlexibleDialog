@@ -12,6 +12,9 @@ Sub Class_Globals
 	Public AccentColor As Int
 	Public InputBackgroundColor As Int
 	Public InputBorderColor As Int
+	' Off-state track colour for switch preferences. Keep it distinct from
+	' BackgroundColor so the track stays visible in dark mode.
+	Public SwitchTrackColor As Int
 	Public SecondaryButtonBackgroundColor As Int
 	Public SecondaryButtonTextColor As Int
 	Public PrimaryButtonTextColor As Int
@@ -87,6 +90,7 @@ Private Sub ApplyTheme(Dark As Boolean)
 		AccentColor = -7686920
 		InputBackgroundColor = -12434878
 		InputBorderColor = -9408400
+		SwitchTrackColor = -9408400
 		SecondaryButtonBackgroundColor = -12040120
 		SecondaryButtonTextColor = -986896
 		PrimaryButtonTextColor = -14671580
@@ -98,6 +102,7 @@ Private Sub ApplyTheme(Dark As Boolean)
 		AccentColor = -14856488
 		InputBackgroundColor = -1
 		InputBorderColor = -6381922
+		SwitchTrackColor = -6381922
 		SecondaryButtonBackgroundColor = -1710101
 		SecondaryButtonTextColor = -14735049
 		PrimaryButtonTextColor = -1

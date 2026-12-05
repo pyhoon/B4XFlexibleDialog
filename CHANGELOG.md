@@ -7,6 +7,7 @@
 - ComboBox arrow buttons follow the input palette in light/dark mode (normal and searchable lists).
 - Header X stays transparent in normal/focused/pressed states and across theme switches; hover still shows the red state.
 - `CheckboxFocusRingVisible` independently controls checkbox focus rings (default True).
+- Added `PrefsTheme.SwitchTrackColor` for the switch off-state track; fixes the track blending into a dark dialog background when `InputBorderColor` matches it.
 
 ## 1.1.0 - header, focus, switch, search polish
 

@@ -1806,7 +1806,7 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 11dip)
 		Kn.SetLayoutAnimated(0, 30dip, 8dip, 16dip, 16dip)
 	Else
-		Tr.SetColorAndBorder(Theme.InputBorderColor, 0, xui.Color_Transparent, 11dip)
+		Tr.SetColorAndBorder(Theme.SwitchTrackColor, 0, xui.Color_Transparent, 11dip)
 		Kn.SetLayoutAnimated(0, 10dip, 8dip, 16dip, 16dip)
 	End If
 	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
