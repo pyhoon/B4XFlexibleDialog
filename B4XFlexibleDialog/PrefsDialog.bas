@@ -1813,7 +1813,7 @@ Private Sub ApplyHeaderStyle
 End Sub
 
 Private Sub HeaderCloseCss As String
-	Dim Css As String = "-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-alignment: center; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
+	Dim Css As String = "-fx-background-color: transparent; -fx-background-insets: 0; -fx-text-fill: " & ColorCss(Theme.HeaderTextColor) & "; -fx-padding: 0; -fx-alignment: center; -fx-font-size: " & Theme.HeaderCloseFontSize & "; -fx-font-weight: bold;"
 	If Theme.HeaderCloseFontFamily <> "" Then Css = Css & " -fx-font-family: " & Chr(34) & Theme.HeaderCloseFontFamily & Chr(34) & ";"
 	If Theme.FocusRingVisible And Theme.HeaderCloseFocusRingVisible Then
 		Css = Css & " -fx-focus-color: " & ColorCss(Theme.HeaderTextColor) & "; -fx-faint-focus-color: " & FaintCss(Theme.HeaderTextColor) & ";"

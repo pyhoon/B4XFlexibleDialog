@@ -5,7 +5,7 @@
 - `PrefsPage` (B4J) now renders `switch` preferences with the same classic track/thumb control as the dialog; `checkbox` stays a checkbox. Removed the unused `SwitchCheckCss`.
 - DatePicker: 1 px rounded border, transparent editor/arrow borders, themed calendar button and month/year navigation arrows in light and dark mode.
 - ComboBox arrow buttons follow the input palette in light/dark mode (normal and searchable lists).
-- Header X stays transparent in normal/focused/pressed states and across theme switches; hover still shows the red state.
+- Header X stays transparent in normal/focused/pressed states and across theme switches; hover still shows the red state. Its glyph now uses `HeaderTextColor` explicitly, so it is light on dark headers instead of falling back to the JavaFX default dark text.
 - `CheckboxFocusRingVisible` independently controls checkbox focus rings (default True).
 - Added `PrefsTheme.SwitchTrackColor` for the switch off-state track; fixes the track blending into a dark dialog background when `InputBorderColor` matches it.
 - Added optional `<prefix>_ThemeToggle` plus live `SetTheme` refresh for open dialogs. The built-in Theme button now updates the header colours with the mode, and `IsDark` tracks the selected mode even when the host overrides `BackgroundColor`.
