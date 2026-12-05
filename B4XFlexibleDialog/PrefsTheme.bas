@@ -5,6 +5,7 @@ Type=Class
 Version=10.7
 @EndOfDesignText@
 Sub Class_Globals
+	Private DarkMode As Boolean
 	Public BackgroundColor As Int
 	Public TextColor As Int
 	Public SecondaryTextColor As Int
@@ -82,6 +83,7 @@ Public Sub Initialize(Dark As Boolean)
 End Sub
 
 Private Sub ApplyTheme(Dark As Boolean)
+	DarkMode = Dark
 	If Dark Then
 		BackgroundColor = -13619152
 		TextColor = -986896
@@ -110,7 +112,7 @@ Private Sub ApplyTheme(Dark As Boolean)
 End Sub
 
 Public Sub IsDark As Boolean
-	Return BackgroundColor = -13619152
+	Return DarkMode
 End Sub
 
 Public Sub Toggle
@@ -125,4 +127,8 @@ Public Sub Toggle
 	End If
 	AccentColor = KeepAccent
 	PrimaryButtonTextColor = KeepPrimaryText
+	' The header follows the mode, like the secondary buttons, so the title and
+	' X stay legible after a toggle.
+	HeaderBackgroundColor = SecondaryButtonBackgroundColor
+	HeaderTextColor = SecondaryButtonTextColor
 End Sub

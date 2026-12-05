@@ -170,6 +170,9 @@ End Sub
 Public Sub SetTheme (Value As PrefsTheme)
 	CurrentTheme = Value
 	If PageActive Then ActivePage.SetTheme(Value)
+	#If B4J Or B4A
+	If ActiveDialog <> Null Then ActiveDialog.SetTheme(Value)
+	#End If
 End Sub
 
 Public Sub CreateLightTheme As PrefsTheme

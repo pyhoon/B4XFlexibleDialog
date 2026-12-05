@@ -8,6 +8,7 @@
 - Header X stays transparent in normal/focused/pressed states and across theme switches; hover still shows the red state.
 - `CheckboxFocusRingVisible` independently controls checkbox focus rings (default True).
 - Added `PrefsTheme.SwitchTrackColor` for the switch off-state track; fixes the track blending into a dark dialog background when `InputBorderColor` matches it.
+- Added optional `<prefix>_ThemeToggle` plus live `SetTheme` refresh for open dialogs. The built-in Theme button now updates the header colours with the mode, and `IsDark` tracks the selected mode even when the host overrides `BackgroundColor`.
 
 ## 1.1.0 - header, focus, switch, search polish
 

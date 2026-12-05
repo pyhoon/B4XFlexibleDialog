@@ -1548,7 +1548,26 @@ Private Sub RefreshFileButtons
 End Sub
 
 Private Sub Theme_Click
+	' A host can handle <prefix>_ThemeToggle to swap in its own light/dark theme
+	' (for example, one built from the app's palette) instead of the library defaults.
+	If SubExists(Callback, EventPrefix & "_ThemeToggle") Then
+		CallSub(Callback, EventPrefix & "_ThemeToggle")
+		Return
+	End If
 	Theme.Toggle
+	RefreshTheme
+End Sub
+
+' Applies a theme to an already-open dialog. The facade calls this when the
+' host handles <prefix>_ThemeToggle and builds the replacement theme.
+Public Sub SetTheme (Value As PrefsTheme)
+	Theme = Value
+	If DialogForm = Null Then Return
+	If DialogForm.IsInitialized = False Then Return
+	RefreshTheme
+End Sub
+
+Private Sub RefreshTheme
 	ApplyTheme
 	If HeaderPanel.IsInitialized Then
 		ApplyHeaderStyle
@@ -2251,7 +2270,22 @@ Private Sub Language_Click
 End Sub
 
 Private Sub Theme_Click
+	If SubExists(Callback, EventPrefix & "_ThemeToggle") Then
+		CallSub(Callback, EventPrefix & "_ThemeToggle")
+		Return
+	End If
 	Theme.Toggle
+	RefreshThemeB4A
+End Sub
+
+Public Sub SetTheme (Value As PrefsTheme)
+	Theme = Value
+	If OverlayPanel = Null Then Return
+	If OverlayPanel.IsInitialized = False Then Return
+	RefreshThemeB4A
+End Sub
+
+Private Sub RefreshThemeB4A
 	ApplyThemeB4A
 	For Each Id As String In Controls.Keys
 		Dim TypeName As String = ControlTypes.Get(Id)
