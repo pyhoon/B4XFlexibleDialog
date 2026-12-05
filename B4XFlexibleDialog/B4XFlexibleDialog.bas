@@ -47,6 +47,9 @@ Public Sub Initialize (EventTarget As Object, EventName As String, Owner As Obje
 	CurrentTheme.Initialize(False)
 	FileProvider.Initialize(OwnerForm)
 	CustomRenderers.Initialize
+	' Drop any dialog reference left over from a previous Show; SetTheme must
+	' not touch a closed or not-yet-shown PrefsDialog instance.
+	ActiveDialog = Null
 	Ready = False
 	LastError = ""
 End Sub
@@ -171,7 +174,7 @@ Public Sub SetTheme (Value As PrefsTheme)
 	CurrentTheme = Value
 	If PageActive Then ActivePage.SetTheme(Value)
 	#If B4J Or B4A
-	If ActiveDialog <> Null Then ActiveDialog.SetTheme(Value)
+	If ActiveDialog <> Null And ActiveDialog.IsOpen Then ActiveDialog.SetTheme(Value)
 	#End If
 End Sub
 

@@ -13,6 +13,7 @@ Version=10.7
 ' Custom preferences go through renderers registered with RegisterCustomRenderer,
 ' following the same create/read/validate/refresh/dispose lifecycle everywhere.
 Sub Class_Globals
+	Private Showing As Boolean
 	#If B4J
 	Private fx As JFX
 	Private xui As XUI
@@ -157,6 +158,12 @@ Public Sub Show As Boolean
 	Controller.CancelDraft
 	Return False
 	#End If
+End Sub
+
+' True while the dialog is visible. The facade uses this before forwarding a
+' live theme change, so a closed or not-yet-shown instance is never touched.
+Public Sub IsOpen As Boolean
+	Return Showing
 End Sub
 
 ' Returns the primary view for a preference id, or Null when the id is unknown.
@@ -347,7 +354,9 @@ Private Sub ShowB4J As Boolean
 	AttachEscHandler
 	ApplyUiFonts
 	RaiseDialogReady
+	Showing = True
 	DialogForm.ShowAndWait
+	Showing = False
 	If Saved = False Then Controller.CancelDraft
 	DisposeCustomHandles
 	Return Saved
@@ -442,6 +451,7 @@ Private Sub ShowB4A As Boolean
 	RefreshButtons
 	ApplyThemeB4A
 	ApplyUiFonts
+	Showing = True
 	RaiseDialogReady
 	Return True
 End Sub
@@ -1562,8 +1572,7 @@ End Sub
 ' host handles <prefix>_ThemeToggle and builds the replacement theme.
 Public Sub SetTheme (Value As PrefsTheme)
 	Theme = Value
-	If DialogForm = Null Then Return
-	If DialogForm.IsInitialized = False Then Return
+	If Showing = False Then Return
 	RefreshTheme
 End Sub
 
@@ -2280,8 +2289,7 @@ End Sub
 
 Public Sub SetTheme (Value As PrefsTheme)
 	Theme = Value
-	If OverlayPanel = Null Then Return
-	If OverlayPanel.IsInitialized = False Then Return
+	If Showing = False Then Return
 	RefreshThemeB4A
 End Sub
 
@@ -2525,6 +2533,7 @@ Private Sub IsImageExtension(Extension As String) As Boolean
 End Sub
 
 Private Sub CloseOverlay
+	Showing = False
 	DisposeCustomHandles
 	Dim Overlay As B4XView = OverlayPanel
 	Overlay.RemoveViewFromParent

@@ -9,6 +9,7 @@
 - `CheckboxFocusRingVisible` independently controls checkbox focus rings (default True).
 - Added `PrefsTheme.SwitchTrackColor` for the switch off-state track; fixes the track blending into a dark dialog background when `InputBorderColor` matches it.
 - Added optional `<prefix>_ThemeToggle` plus live `SetTheme` refresh for open dialogs. The built-in Theme button now updates the header colours with the mode, and `IsDark` tracks the selected mode even when the host overrides `BackgroundColor`.
+- `SetTheme` only refreshes a visible dialog; `Initialize` clears the previous dialog reference, so reusing one facade across editors cannot call a closed instance.
 
 ## 1.1.0 - header, focus, switch, search polish
 
