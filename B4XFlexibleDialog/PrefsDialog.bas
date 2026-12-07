@@ -14,9 +14,9 @@ Version=10.7
 ' following the same create/read/validate/refresh/dispose lifecycle everywhere.
 Sub Class_Globals
 	Private Showing As Boolean
+	Private xui As XUI
 	#If B4J
 	Private fx As JFX
-	Private xui As XUI
 	Private OwnerForm As Form
 	Private DialogForm As Form
 	Private DialogScroll As ScrollPane
@@ -167,11 +167,9 @@ Public Sub IsOpen As Boolean
 End Sub
 
 ' Returns the primary view for a preference id, or Null when the id is unknown.
-' B4J switches return the host panel so the track, knob and hit area move together.
+' Switches return the host panel so the track, knob and hit area move together.
 Public Sub GetItem (Id As String) As Object
-	#If B4J
 	If SwitchHosts.IsInitialized And SwitchHosts.ContainsKey(Id) Then Return SwitchHosts.Get(Id)
-	#End If
 	If Controls.IsInitialized And Controls.ContainsKey(Id) Then Return Controls.Get(Id)
 	If ActionButtons.IsInitialized And ActionButtons.ContainsKey(Id) Then Return ActionButtons.Get(Id)
 	Return Null
@@ -710,7 +708,43 @@ Private Sub AddPreference (Pref As Map)
 		Form.Panel.AddView(ActionButton, 16dip, RowTop, InnerWidth, 52dip)
 		ActionButtons.Put(Id, ActionButton)
 		RowTop = RowTop + 60dip
-	Else If TypeName = "switch" Or TypeName = "checkbox" Then
+	Else If TypeName = "switch" Then
+		Dim SwitchTitle As Label
+		SwitchTitle.Initialize("")
+		SwitchTitle.Text = Localization.Text(Pref.Get("titleKey"))
+		SwitchTitle.TextSize = 16
+		SwitchTitle.Gravity = Gravity.CENTER_VERTICAL
+		Form.Panel.AddView(SwitchTitle, 16dip, RowTop, InnerWidth - 64dip, 52dip)
+		Dim SwitchHost As B4XView = xui.CreatePanel("")
+		SwitchHost.Color = Colors.Transparent
+		Form.Panel.AddView(SwitchHost, 16dip + InnerWidth - 56dip, RowTop + 10dip, 56dip, 32dip)
+		Dim SwitchTrack As B4XView = xui.CreatePanel("")
+		SwitchHost.AddView(SwitchTrack, 6dip, 5dip, 44dip, 22dip)
+		Dim SwitchKnob As B4XView = xui.CreatePanel("")
+		SwitchHost.AddView(SwitchKnob, 10dip, 8dip, 16dip, 16dip)
+		Dim SwitchOverlay As Button
+		SwitchOverlay.Initialize("dlg")
+		SwitchOverlay.Tag = "switch|" & Id
+		SwitchOverlay.Text = ""
+		Dim SwitchOverlayView As B4XView = SwitchOverlay
+		SwitchOverlayView.SetColorAndBorder(Colors.Transparent, 0, 0, 0)
+		Try
+			Dim SwitchJo As JavaObject = SwitchOverlay
+			Dim SwitchElevation As Float
+			SwitchElevation = 0
+			SwitchJo.RunMethod("setElevation", Array(SwitchElevation))
+		Catch
+			Log("SwitchOverlay elevation: " & LastException.Message)
+		End Try
+		SwitchHost.AddView(SwitchOverlay, 0, 0, 56dip, 32dip)
+		Controls.Put(Id, SwitchOverlay)
+		TitleLabels.Put(Id, SwitchTitle)
+		SwitchHosts.Put(Id, SwitchHost)
+		SwitchTracks.Put(Id, SwitchTrack)
+		SwitchKnobs.Put(Id, SwitchKnob)
+		SetSwitchValue(Id, Controller.GetValue(Id))
+		RowTop = RowTop + 60dip
+	Else If TypeName = "checkbox" Then
 		Dim Check As CheckBox
 		Check.Initialize("")
 		Check.Text = Localization.Text(Pref.Get("titleKey"))
@@ -1293,8 +1327,7 @@ Private Sub SetControlValue (Id As String, TypeName As String, Value As Object)
 			Dim Input As EditText = Controls.Get(Id)
 			Input.Text = "" & Value
 		Case "switch", "checkbox"
-			Dim Check As CheckBox = Controls.Get(Id)
-			Check.Checked = Value
+			SetBoolControl(Controls.Get(Id), Value)
 		Case "choice"
 			Dim Selector As Spinner = Controls.Get(Id)
 			Dim Pref As Map = Model.GetPreference(Id)
@@ -1352,6 +1385,38 @@ Private Sub ReadBoolControl (Ctl As Object) As Boolean
 	End If
 	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked
 	Return False
+End Sub
+
+' Classic switch renderer, shared by B4J and B4A: a rounded track, a white knob
+' and a transparent button overlay that handles clicks and reads the state.
+Private Sub SetSwitchValue (Id As String, Value As Boolean)
+	If SwitchStates.IsInitialized = False Then Return
+	SwitchStates.Put(Id, Value)
+	If SwitchTracks.IsInitialized = False Then Return
+	If SwitchTracks.ContainsKey(Id) = False Then Return
+	Dim Tr As B4XView = SwitchTracks.Get(Id)
+	Dim Kn As B4XView = SwitchKnobs.Get(Id)
+	If Value Then
+		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 11dip)
+		Kn.SetLayoutAnimated(0, 30dip, 8dip, 16dip, 16dip)
+	Else
+		Tr.SetColorAndBorder(Theme.SwitchTrackColor, 0, xui.Color_Transparent, 11dip)
+		Kn.SetLayoutAnimated(0, 10dip, 8dip, 16dip, 16dip)
+	End If
+	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
+End Sub
+
+Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
+	If Ctl Is Button Then
+		Dim B As Button = Ctl
+		Dim Tag As Object = B.Tag
+		If Tag <> Null Then
+			Dim TagText As String = Tag
+			If TagText.StartsWith("switch|") Then SetSwitchValue(TagText.SubString(7), Value)
+		End If
+	Else If Ctl Is CheckBox Then
+		Ctl.As(CheckBox).Checked = Value
+	End If
 End Sub
 
 Private Sub RevealIconGlyph (Revealed As Boolean) As String
@@ -1823,36 +1888,6 @@ Private Sub HeaderCloseCss As String
 	Return Css
 End Sub
 
-Private Sub SetSwitchValue (Id As String, Value As Boolean)
-	If SwitchStates.IsInitialized = False Then Return
-	SwitchStates.Put(Id, Value)
-	If SwitchTracks.IsInitialized = False Then Return
-	If SwitchTracks.ContainsKey(Id) = False Then Return
-	Dim Tr As B4XView = SwitchTracks.Get(Id)
-	Dim Kn As B4XView = SwitchKnobs.Get(Id)
-	If Value Then
-		Tr.SetColorAndBorder(Theme.AccentColor, 0, xui.Color_Transparent, 11dip)
-		Kn.SetLayoutAnimated(0, 30dip, 8dip, 16dip, 16dip)
-	Else
-		Tr.SetColorAndBorder(Theme.SwitchTrackColor, 0, xui.Color_Transparent, 11dip)
-		Kn.SetLayoutAnimated(0, 10dip, 8dip, 16dip, 16dip)
-	End If
-	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
-End Sub
-
-Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
-	If Ctl Is Button Then
-		Dim B As Button = Ctl
-		Dim Tag As Object = B.Tag
-		If Tag <> Null Then
-			Dim TagText As String = Tag
-			If TagText.StartsWith("switch|") Then SetSwitchValue(TagText.SubString(7), Value)
-		End If
-	Else If Ctl Is CheckBox Then
-		Ctl.As(CheckBox).Checked = Value
-	End If
-End Sub
-
 Private Sub ChoiceText (C As ComboBox) As String
 	Dim Jo As JavaObject = C
 	Dim Editor As JavaObject = Jo.RunMethod("getEditor", Null)
@@ -2217,7 +2252,10 @@ Private Sub dlg_Click
 	If Source Is Button Then
 		Dim B As Button = Source
 		Dim Action As String = "" & B.Tag
-		If Action = "save" Then
+		If Action.StartsWith("switch|") Then
+			Dim SwId As String = Action.SubString(7)
+			SetSwitchValue(SwId, Not(SwitchStates.GetDefault(SwId, False)))
+		Else If Action = "save" Then
 			If SaveDraft Then CloseOverlay
 		Else If Action = "cancel" Then
 			Controller.CancelDraft
@@ -2242,7 +2280,10 @@ Private Sub Language_Click
 		Dim Preferences As List = Section.Get("preferences")
 		For Each Pref As Map In Preferences
 			Dim Id As String = Pref.Get("id")
-			If Pref.Get("type") = "switch" Or Pref.Get("type") = "checkbox" Then
+			If Pref.Get("type") = "switch" Then
+				Dim SwitchLabel As Label = TitleLabels.Get(Id)
+				SwitchLabel.Text = Localization.Text(Pref.Get("titleKey"))
+			Else If Pref.Get("type") = "checkbox" Then
 				Dim Check As CheckBox = Controls.Get(Id)
 				Check.Text = Localization.Text(Pref.Get("titleKey"))
 			Else If Pref.Get("type") = "label" Then
@@ -2348,7 +2389,9 @@ Private Sub ApplyThemeB4A
 		If TypeName = "text" Or TypeName = "number" Or TypeName = "password" Or TypeName = "time" Or TypeName = "datetime" Or TypeName = "multiline" Or TypeName = "date" Or TypeName = "file" Or TypeName = "directory" Then
 			Dim Input As EditText = Controls.Get(Id)
 			Input.TextColor = Theme.TextColor
-		Else If TypeName = "switch" Or TypeName = "checkbox" Then
+		Else If TypeName = "switch" Then
+			SetSwitchValue(Id, SwitchStates.GetDefault(Id, False))
+		Else If TypeName = "checkbox" Then
 			Dim Check As CheckBox = Controls.Get(Id)
 			Check.TextColor = Theme.TextColor
 		Else If TypeName = "multichoice" Then

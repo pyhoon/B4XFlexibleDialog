@@ -128,7 +128,9 @@ of replacement controls. It was deliberately not adopted, for these reasons:
   `CallSub`-based commit listener here).
 - It would triple the dependency footprint (`XUI Views` plus transitives) for a
   largely cosmetic gain; the renderers are complete and verified as-is.
-- The real payoff is cross-platform reuse. The right time is the B4A port work (and B4i if it is ever scheduled), adopting per view (starting with `B4XSwitch`, which would finally give the `switch` type a real toggle on all platforms) with on-device verification.
+- The real payoff would be cross-platform reuse, but the `switch` type already
+  uses a small custom track/knob renderer on both B4J and B4A, so B4X Views
+  would add dependencies without removing renderer code.
 
 ## Source modules
 
@@ -169,7 +171,7 @@ The B4J library project at `B4XFlexibleDialog/B4J` runs the same core assertions
 B4A/B4i notes and limitations:
 
 - The shared modules use only cross-platform keywords (`JSONParser`, `JSONGenerator`, `DateTime`, `Map`, `List`, `Asc`); no JavaFX references, so the same source compiles on B4A (verified). B4i is not planned for the near term.
-- The cross-platform `PrefsDialog` (modal overlay) and `PrefsPage` (embedded `ScrollView`) render on B4A into native controls: `EditText` (text/number/multiline/password), `CheckBox` (switch/checkbox), `Spinner` (choice), per-item `CheckBox` rows (multichoice), `EditText` with ISO hints (date/time/datetime), `SeekBar` (slider), `Label` (label), and `Button` (action, fires `<prefix>_Action`). File/directory values render read-only. Save validates the full draft and commits atomically; Cancel discards. The B4A demo wires the same `Prefs_BeforeSave` / `Prefs_AfterSave` / `Prefs_Action` callbacks through the facade. Class instances live in activity `Globals`, not `Process_Globals`.
+- The cross-platform `PrefsDialog` (modal overlay) and `PrefsPage` (embedded `ScrollView`) render on B4A into native controls: `EditText` (text/number/multiline/password), a custom track/knob switch (`switch`), `CheckBox` (`checkbox`), `Spinner` (choice), per-item `CheckBox` rows (multichoice), `EditText` with ISO hints (date/time/datetime), `SeekBar` (slider), `Label` (label), and `Button` (action, fires `<prefix>_Action`). File/directory values render read-only. Save validates the full draft and commits atomically; Cancel discards. The B4A demo wires the same `Prefs_BeforeSave` / `Prefs_AfterSave` / `Prefs_Action` callbacks through the facade. Class instances live in activity `Globals`, not `Process_Globals`.
 - On B4A, `file` preferences open a `ContentChooser` (Phone library) filtered by MIME derived from `options.extensions`, store the selected content path, and optionally copy into `File.DirInternal/prefs-files` when `copyToAppStorage` is set. Cancelling preserves the existing value. Content URIs carry no usable file name, so copied files are named from the URI tail (or the preference id) plus the first allowed extension, keeping extension validation meaningful. Failures surface as a form error instead of crashing. `directory` preferences open the system folder picker through the dependency-free `PrefsDirPicker` class (Storage Access Framework `OPEN_DOCUMENT_TREE` with persistable URI permissions); the stored value is the tree URI string, saved under `File.DirInternal` for reuse, and the host feeds it back via `Facade.SetDirectoryValue`. The demo wires `Prefs_BrowseDirectory` for this. iOS needs a document picker with security-scoped access (not implemented).
 - `PrefsFileProvider`'s default pickers are B4J-only; on B4A/B4i the built-in selectors report that a custom handler is required (`SetCustomHandler`), so hosts supply their own picker (as the B4A `PrefsDirPicker` demo does for directories).
 - File/directory values must be treated as opaque strings or URIs; `copyToAppStorage` on B4J copies into `File.DirApp\prefs-files`, which has no B4A/B4i equivalent yet.
@@ -190,8 +192,8 @@ Supported preference contracts:
 | `multiline` | String; omitted default becomes `""` | Wrapped multi-line editor. |
 | `password` | String; omitted default becomes `""` | Masked field with an inline eye icon (B4J and B4A) that toggles reveal; values are still in-memory plaintext. |
 | `number` | Numeric; omitted default becomes `0` | Optional numeric `options.min` and `options.max`; bounds must be ordered and contain the default and saved value. |
-| `switch` | Boolean; omitted default becomes `false` | No extra options. |
-| `checkbox` | Boolean; omitted default becomes `false` | B4J checkbox control; visually the same native control as `switch` for now. |
+| `switch` | Boolean; omitted default becomes `false` | Classic track/knob toggle on B4J and B4A. |
+| `checkbox` | Boolean; omitted default becomes `false` | Standard checkbox control. |
 | `choice` | String matching an item `value`; default required | `options.items` is a non-empty array of `{ "value": string, "titleKey": string }`; duplicate item values are rejected. |
 | `multichoice` | List of strings matching item `value`s; omitted default becomes an empty list | Same `options.items` format as `choice`; selection is through a multi-select ListView (use platform selection gestures such as Ctrl-click on desktop). |
 | `date` | ISO date string `yyyy-MM-dd`; omitted default becomes `""` | Uses B4J DatePicker. Empty is allowed unless `required: true`; calendar-invalid dates are rejected. |
@@ -410,6 +412,7 @@ This also installs the archive into `C:\B4X\Additional\B4X` (use `-SkipInstall` 
 | B4A IDE compile with warnings enabled | **PASS** (no warnings reported; `Objects\B4XFlexibleDialog.json` has no `warnings` array) |
 | B4A modal dialog theming and Language/Theme toggles | **PASS** (emulator: card/labels/inputs/buttons follow the theme; Language switches to Malay, Theme switches to dark; full button labels with even gaps) |
 | B4A embedded page renders the same form | **PASS** (emulator: inline page shows all sections and shares committed values with the dialog) |
+| B4A `switch` renderer in dialog and page (toggle, save, reopen) | **PASS** (emulator: track/knob toggles in both presentations; Save persists and reopening restores the on state) |
 | Packaged `.b4xlib` compiles and runs from a fresh B4J project | **PASS** (reported) |
 | `custom` definition validation (missing options/renderer rejected) | **Included; run in demo on startup** |
 | Custom renderer lifecycle (create/read/validate/refresh/dispose) in dialog and page | **PASS** (reported GUI test) |
@@ -433,7 +436,7 @@ B4i is not planned for the near term: its facade/page branches and directory pic
 | Field | Meaning |
 |---|---|
 | `HeaderBackgroundColor` / `HeaderTextColor` | B4J dialog header bar and title/X (default: secondary button colours). |
-| `SwitchTrackColor` | Off-state track colour for switch preferences (default: input border colour). Set a colour distinct from `BackgroundColor` for dark mode. |
+| `SwitchTrackColor` | Off-state track colour for switch preferences on B4J and B4A (default: input border colour). Set a colour distinct from `BackgroundColor` for dark mode. |
 | `DialogBorderVisible` / `DialogBorderWidth` / `DialogBorderColor` / `DialogCornerRadius` | Outer dialog border and corner radius. |
 | `FocusEnabled` | Controls can receive Tab focus. |
 | `FocusRingVisible` | Draw the accent focus border/halo. |

@@ -12,20 +12,21 @@ Version=10.7
 ' Save/Cancel/Reset commit or discard the controller draft; the host reloads the
 ' page after Save and Cancel (see the demo B4XMainPage).
 Sub Class_Globals
+	Private xui As XUI
 	#If B4J
 	Private fx As JFX
-	Private xui As XUI
 	Private Container As AnchorPane
 	Private Scroll As ScrollPane
 	Private Content As Pane
-  Private SwitchStates As Map
-  Private SwitchTracks As Map
-  Private SwitchKnobs As Map
 	#Else If B4A
 	Private Container As B4XView
 	Private Scroll As ScrollView
 	Private Content As B4XView
 	#End If
+	' Classic switch parts, shared by the B4J and B4A renderers.
+	Private SwitchStates As Map
+	Private SwitchTracks As Map
+	Private SwitchKnobs As Map
 	Private Controller As PrefsController
 	Private Model As PrefsModel
 	Private Localization As PrefsLocalization
@@ -265,11 +266,9 @@ End Sub
 
 Private Sub InitMaps
 	Controls.Initialize
-	#If B4J
 	SwitchStates.Initialize
 	SwitchTracks.Initialize
 	SwitchKnobs.Initialize
-	#End If
 	ControlTypes.Initialize
 	TitleLabels.Initialize
 	SectionLabels.Initialize
@@ -504,7 +503,42 @@ Private Sub AddPreference(Pref As Map)
 		Content.AddView(ActionButton, 16dip, RowTop, InnerWidth, 52dip)
 		ActionButtons.Put(Id, ActionButton)
 		RowTop = RowTop + 60dip
-	Else If TypeName = "switch" Or TypeName = "checkbox" Then
+	Else If TypeName = "switch" Then
+		Dim SwitchTitle As Label
+		SwitchTitle.Initialize("")
+		SwitchTitle.Text = Localization.Text(Pref.Get("titleKey"))
+		SwitchTitle.TextSize = 16
+		SwitchTitle.Gravity = Gravity.CENTER_VERTICAL
+		Content.AddView(SwitchTitle, 16dip, RowTop, InnerWidth - 64dip, 52dip)
+		Dim SwitchHost As B4XView = xui.CreatePanel("")
+		SwitchHost.Color = Colors.Transparent
+		Content.AddView(SwitchHost, 16dip + InnerWidth - 56dip, RowTop + 10dip, 56dip, 32dip)
+		Dim SwitchTrack As B4XView = xui.CreatePanel("")
+		SwitchHost.AddView(SwitchTrack, 6dip, 5dip, 44dip, 22dip)
+		Dim SwitchKnob As B4XView = xui.CreatePanel("")
+		SwitchHost.AddView(SwitchKnob, 10dip, 8dip, 16dip, 16dip)
+		Dim SwitchOverlay As Button
+		SwitchOverlay.Initialize("page")
+		SwitchOverlay.Tag = "switch|" & Id
+		SwitchOverlay.Text = ""
+		Dim SwitchOverlayView As B4XView = SwitchOverlay
+		SwitchOverlayView.SetColorAndBorder(Colors.Transparent, 0, 0, 0)
+		Try
+			Dim SwitchJo As JavaObject = SwitchOverlay
+			Dim SwitchElevation As Float
+			SwitchElevation = 0
+			SwitchJo.RunMethod("setElevation", Array(SwitchElevation))
+		Catch
+			Log("SwitchOverlay elevation: " & LastException.Message)
+		End Try
+		SwitchHost.AddView(SwitchOverlay, 0, 0, 56dip, 32dip)
+		Controls.Put(Id, SwitchOverlay)
+		TitleLabels.Put(Id, SwitchTitle)
+		SwitchTracks.Put(Id, SwitchTrack)
+		SwitchKnobs.Put(Id, SwitchKnob)
+		SetSwitchValue(Id, Controller.GetValue(Id))
+		RowTop = RowTop + 60dip
+	Else If TypeName = "checkbox" Then
 		Dim Check As CheckBox
 		Check.Initialize("")
 		Check.Text = Localization.Text(Pref.Get("titleKey"))
@@ -1052,13 +1086,8 @@ Public Sub RefreshLocalization
 		For Each Pref As Map In Preferences
 			Dim Id As String = Pref.Get("id")
 			If Pref.Get("type") = "switch" Then
-				#If B4J
 				Dim SL As Label = TitleLabels.Get(Id)
 				SL.Text = Localization.Text(Pref.Get("titleKey"))
-				#Else If B4A
-				Dim SwitchCheck As CheckBox = Controls.Get(Id)
-				SwitchCheck.Text = Localization.Text(Pref.Get("titleKey"))
-				#End If
 			Else If Pref.Get("type") = "checkbox" Then
 				Dim Check As CheckBox = Controls.Get(Id)
 				Check.Text = Localization.Text(Pref.Get("titleKey"))
@@ -1200,6 +1229,9 @@ Public Sub RefreshTheme
 	For Each Id As String In Controls.Keys
 		If ControlTypes.Get(Id) = "custom" Then RefreshCustom(Id, ReadCustom(Id))
 	Next
+	For Each SwitchId As String In SwitchStates.Keys
+		SetSwitchValue(SwitchId, SwitchStates.GetDefault(SwitchId, False))
+	Next
 	#End If
 	ApplyUiFonts
 End Sub
@@ -1209,6 +1241,9 @@ Public Sub SetTheme(Value As PrefsTheme)
 	#If B4J
 	RefreshTheme
 	#Else If B4A
+	For Each SwitchId As String In SwitchStates.Keys
+		SetSwitchValue(SwitchId, SwitchStates.GetDefault(SwitchId, False))
+	Next
 	ApplyUiFonts
 	#End If
 End Sub
@@ -1373,6 +1408,16 @@ Private Sub CheckCss As String
 	Return "-fx-text-fill: " & ColorCss(Theme.TextColor) & "; -fx-accent: " & ColorCss(Theme.AccentColor) & "; -fx-focus-color: " & CheckboxFocusColorCss & "; -fx-faint-focus-color: " & CheckboxFaintFocusCss & ";"
 End Sub
 
+Private Sub ColorCss(Color As Int) As String
+	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
+	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
+	Dim B As Int = Bit.And(Color, 255)
+	Return "rgb(" & R & "," & G & "," & B & ")"
+End Sub
+#End If
+
+' Classic switch renderer, shared by B4J and B4A: a rounded track, a white knob
+' and a transparent button overlay that handles clicks and reads the state.
 Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	If SwitchStates.IsInitialized = False Then Return
 	SwitchStates.Put(Id, Value)
@@ -1388,18 +1433,9 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
 End Sub
 
-Private Sub ColorCss(Color As Int) As String
-	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
-	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
-	Dim B As Int = Bit.And(Color, 255)
-	Return "rgb(" & R & "," & G & "," & B & ")"
-End Sub
-#End If
-
-' Boolean preferences are a CheckBox on B4A and either a CheckBox or the custom
-' switch control on B4J, so these helpers must exist on both platforms.
+' Boolean preferences are either a CheckBox or the custom switch control (whose
+' Controls entry is the transparent Button overlay), on both platforms.
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
-	#If B4J
 	If Ctl Is Button Then
 		Dim B As Button = Ctl
 		Dim Tg As Object = B.Tag
@@ -1408,13 +1444,11 @@ Private Sub ReadBoolControl (Ctl As Object) As Boolean
 			If TS.StartsWith("switch|") Then Return SwitchStates.GetDefault(TS.SubString(7), False)
 		End If
 	End If
-	#End If
 	If Ctl Is CheckBox Then Return Ctl.As(CheckBox).Checked
 	Return False
 End Sub
 
 Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
-	#If B4J
 	If Ctl Is Button Then
 		Dim B As Button = Ctl
 		Dim Tg As Object = B.Tag
@@ -1426,7 +1460,6 @@ Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
 			End If
 		End If
 	End If
-	#End If
 	If Ctl Is CheckBox Then Ctl.As(CheckBox).Checked = Value
 End Sub
 
@@ -1523,7 +1556,6 @@ Private Sub pageAction_Click
 	CallSub2(Callback, EventPrefix & "_Action", PreferenceId)
 End Sub
 
-#If B4J
 Private Sub page_Click
 	Dim Src As Object = Sender
 	If Src Is Button Then
@@ -1540,6 +1572,7 @@ Private Sub page_Click
 	' Preference controls use this event name but are read when Save is pressed.
 End Sub
 
+#If B4J
 Private Sub page_ValueChange(Value As Double)
 	Dim ValueSlider As Slider = Sender
 	Dim Id As String = ValueSlider.Tag
