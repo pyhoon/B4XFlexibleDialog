@@ -265,9 +265,11 @@ End Sub
 
 Private Sub InitMaps
 	Controls.Initialize
+	#If B4J
 	SwitchStates.Initialize
 	SwitchTracks.Initialize
 	SwitchKnobs.Initialize
+	#End If
 	ControlTypes.Initialize
 	TitleLabels.Initialize
 	SectionLabels.Initialize
@@ -1050,8 +1052,13 @@ Public Sub RefreshLocalization
 		For Each Pref As Map In Preferences
 			Dim Id As String = Pref.Get("id")
 			If Pref.Get("type") = "switch" Then
+				#If B4J
 				Dim SL As Label = TitleLabels.Get(Id)
 				SL.Text = Localization.Text(Pref.Get("titleKey"))
+				#Else If B4A
+				Dim SwitchCheck As CheckBox = Controls.Get(Id)
+				SwitchCheck.Text = Localization.Text(Pref.Get("titleKey"))
+				#End If
 			Else If Pref.Get("type") = "checkbox" Then
 				Dim Check As CheckBox = Controls.Get(Id)
 				Check.Text = Localization.Text(Pref.Get("titleKey"))
@@ -1381,6 +1388,16 @@ Private Sub SetSwitchValue (Id As String, Value As Boolean)
 	Kn.SetColorAndBorder(xui.Color_White, 0, xui.Color_Transparent, 8dip)
 End Sub
 
+Private Sub ColorCss(Color As Int) As String
+	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
+	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
+	Dim B As Int = Bit.And(Color, 255)
+	Return "rgb(" & R & "," & G & "," & B & ")"
+End Sub
+#End If
+
+' Boolean preferences are a CheckBox on B4A and either a CheckBox or the custom
+' switch control on B4J, so these helpers must exist on both platforms.
 Private Sub ReadBoolControl (Ctl As Object) As Boolean
 	#If B4J
 	If Ctl Is Button Then
@@ -1412,14 +1429,6 @@ Private Sub SetBoolControl (Ctl As Object, Value As Boolean)
 	#End If
 	If Ctl Is CheckBox Then Ctl.As(CheckBox).Checked = Value
 End Sub
-
-Private Sub ColorCss(Color As Int) As String
-	Dim R As Int = Bit.And(Bit.ShiftRight(Color, 16), 255)
-	Dim G As Int = Bit.And(Bit.ShiftRight(Color, 8), 255)
-	Dim B As Int = Bit.And(Color, 255)
-	Return "rgb(" & R & "," & G & "," & B & ")"
-End Sub
-#End If
 
 #If B4J
 Private Sub pageSave_Click
