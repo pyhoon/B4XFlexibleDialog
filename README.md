@@ -2,7 +2,7 @@
 
 B4XFlexibleDialog turns a JSON definition into a settings form. The same definition and committed values drive a modal dialog and an embeddable page, and the form renders on B4J and B4A from shared source. It supports `text`, `multiline`, `password`, `number`, `switch`, `checkbox`, `choice`, `multichoice`, `date`, `time`, `datetime`, `slider`, `file`, `directory`, `label`, `action`, and `custom`. Definitions and values stay independent of the UI controls. B4i is not planned for the near term; its facade/page branches and directory picker ship as compile-only stubs so the shared source still builds.
 
-**Current release: 1.20.0** (B4J and B4A).
+**Current release: 1.21.0** (B4J and B4A).
 
 ## Quick start
 
@@ -11,7 +11,7 @@ Everything below works the same on B4J and B4A; only the owner object and the bu
 1. **Get the library.** Build the distributable and install it into your IDE's additional libraries folder (`C:\B4X\Additional\B4X` by default):
 
    ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-b4xlib.ps1 -Version 1.20
+   powershell -NoProfile -ExecutionPolicy Bypass -File tools\package-b4xlib.ps1 -Version 1.21
    ```
 
    This writes `dist/B4XFlexibleDialog.b4xlib` and copies it into the additional libraries folder. Add `B4XFlexibleDialog` to your project's library references.
@@ -98,7 +98,7 @@ The modal dialog is capped at 600 DIP and scrolls its preference body when neede
 `dist/B4XFlexibleDialog.b4xlib` is a distributable B4J/B4A library built by `tools/package-b4xlib.ps1`:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-b4xlib.ps1 -Version 1.20
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-b4xlib.ps1 -Version 1.21
 ```
 
 `Version` must be a valid decimal (for example `1.1`, not `1.1.0`). After writing `dist/`, the script copies the archive into the B4X IDE additional libraries folder (`C:\B4X\Additional\B4X` by default; override with `-B4XLibsDir`) so the installed copy the examples link against stays in sync. If that folder is missing the install is skipped with a warning; pass `-SkipInstall` to build `dist/` only.
@@ -379,7 +379,7 @@ The B4A validation project at `B4XFlexibleDialog/B4A` runs `PrefsSelfTest` at st
 Package the distributable:
 
 ```powershell
-powershell -File tools\package-b4xlib.ps1 -Version 1.20
+powershell -File tools\package-b4xlib.ps1 -Version 1.21
 ```
 
 This also installs the archive into `C:\B4X\Additional\B4X` (use `-SkipInstall` for `dist/` only), which is what the B4A example needs since it links the library as an installed `.b4xlib` rather than by source.

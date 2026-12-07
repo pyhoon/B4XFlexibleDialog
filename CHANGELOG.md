@@ -1,9 +1,13 @@
 # Changelog
 
+## 1.21.0 - B4A switch renderer
+
+- B4A now renders `switch` preferences with the same classic track/thumb control as B4J in both the dialog and the embedded page; `checkbox` stays a checkbox. The switch uses the normal draft/Save/Cancel flow and follows `SwitchTrackColor` when off.
+- Fixed B4A compilation of `PrefsPage` after the 1.20.0 switch renderer change: the switch-only maps are initialized on both platforms and `ReadBoolControl` / `SetBoolControl` are shared instead of being B4J-only.
+
 ## 1.20.0 - page switches, date picker and header polish
 
 - `PrefsPage` (B4J) now renders `switch` preferences with the same classic track/thumb control as the dialog; `checkbox` stays a checkbox. Removed the unused `SwitchCheckCss`.
-- B4A now renders `switch` preferences with the same classic track/thumb control in both the dialog and the embedded page; `checkbox` stays a checkbox. The switch value uses the normal draft/save flow and follows `SwitchTrackColor` when off.
 - DatePicker: 1 px rounded border, transparent editor/arrow borders, themed calendar button and month/year navigation arrows in light and dark mode.
 - ComboBox arrow buttons follow the input palette in light/dark mode (normal and searchable lists).
 - Header X stays transparent in normal/focused/pressed states and across theme switches; hover still shows the red state. Its glyph now uses `HeaderTextColor` explicitly, so it is light on dark headers instead of falling back to the JavaFX default dark text.

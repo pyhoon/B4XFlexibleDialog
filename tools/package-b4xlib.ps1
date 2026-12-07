@@ -33,7 +33,7 @@ param(
     [string]$B4ASourceDir,
     [string]$B4iSourceDir,
     [string]$OutputDir,
-    [string]$Version = '1.1',
+    [string]$Version = '1.21',
     [string]$LibraryName = 'B4XFlexibleDialog',
     [string]$B4XLibsDir = 'C:\B4X\Additional\B4X',
     [switch]$SkipInstall
